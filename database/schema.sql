@@ -34,7 +34,7 @@ CREATE TABLE IF NOT EXISTS products
     manufacturer_id BIGINT UNSIGNED NOT NULL,
     price DECIMAL(12, 2) NOT NULL,
     market_price DECIMAL(12, 2) NULL,
-    year_of_issue DATETIME NULL,
+    year_of_issue YEAR NULL,
     state TEXT NULL,
     image VARCHAR(255) NULL,
     quantity INT NOT NULL DEFAULT 0,
