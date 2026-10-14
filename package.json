@@ -12,10 +12,12 @@
   "author": "",
   "license": "ISC",
   "dependencies": {
+    "bcryptjs": "^3.0.3",
     "cors": "^2.8.6",
     "dotenv": "^18.0.4",
     "express": "^5.2.1",
     "mysql2": "^3.24.5",
+    "nodemailer": "^10.1.1",
     "sequelize": "^6.37.8"
   },
   "devDependencies": {

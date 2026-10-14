@@ -1,4 +1,4 @@
-const { Order, OrderItem, Product, User, Category } = require('./models');
+const { Order, OrderItem, Product, User, Category } = require('../models');
 
 (async () => {
   const orders = await Order.findAll({
