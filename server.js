@@ -2,6 +2,7 @@ const express = require('express');
 const path = require('path');
 const { sequelize, Product, Category, User } = require('./models');
 const authRoutes = require('./routes/auth');
+const adminRoutes = require('./routes/admin');
 
 const app = express();
 const PORT = 3000;
@@ -14,6 +15,7 @@ app.use(express.static(path.join(__dirname, 'public')));
 
 // API регистрации: /api/register, /api/register/verify, /api/register/resend
 app.use('/api', authRoutes);   
+app.use('/api/admin', adminRoutes);
 
 // Обработка главного маршрута (отдаем index.html)
 app.get('/', (req, res) => {
