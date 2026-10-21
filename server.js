@@ -1,37 +1,37 @@
 const express = require('express');
 const path = require('path');
-const { sequelize, Product, Category, User } = require('./models');
+const { sequelize } = require('./models');
 const authRoutes = require('./routes/auth');
 const adminRoutes = require('./routes/admin');
+const catalogRoutes = require('./routes/catalog');
 
 const app = express();
-const PORT = 3000;
+const PORT = process.env.PORT || 3000;
 
 // Мидлвар для работы с JSON
 app.use(express.json());
 
-// Раздаем статические файлы из текущей папки (где лежит index.html)
+// Раздаем статические файлы из папки public (где лежит index.html)
 app.use(express.static(path.join(__dirname, 'public')));
 
-// API регистрации: /api/register, /api/register/verify, /api/register/resend
-app.use('/api', authRoutes);   
+// ---------- API ----------
+// Регистрация и вход: /api/register, /api/register/verify, /api/register/resend, /api/login, /api/me
+app.use('/api', authRoutes);
+
+// Админ-маршруты (только для роли admin): /api/admin/...
 app.use('/api/admin', adminRoutes);
+
+// Каталог: /api/categories, /api/manufacturers, /api/products, /api/products/:id
+app.use('/api', catalogRoutes);
+
+// Любой другой адрес /api/... отвечает JSON, а не HTML-страницей с ошибкой
+app.use('/api', (req, res) => {
+    res.status(404).json({ message: 'Маршрут не найден' });
+});
 
 // Обработка главного маршрута (отдаем index.html)
 app.get('/', (req, res) => {
     res.sendFile(path.join(__dirname, 'public', 'index.html'));
-});
-
-// API-эндпоинт: получение списка товаров с категориями из БД
-app.get('/api/products', async (req, res) => {
-    try {
-        const products = await Product.findAll({
-            include: [Category] // Автоматическое объединение с таблицей категорий
-        });
-        res.json(products);
-    } catch (error) {
-        res.status(500).json({ error: error.message });
-    }
 });
 
 // Запуск сервера с проверкой подключения к MySQL
