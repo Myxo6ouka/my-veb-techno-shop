@@ -4,6 +4,7 @@ const { sequelize } = require('./models');
 const authRoutes = require('./routes/auth');
 const adminRoutes = require('./routes/admin');
 const catalogRoutes = require('./routes/catalog');
+const cartRoutes = require('./routes/cart');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -24,7 +25,11 @@ app.use('/api/admin', adminRoutes);
 // Каталог: /api/categories, /api/manufacturers, /api/products, /api/products/:id
 app.use('/api', catalogRoutes);
 
+// Корзина (только для вошедших): /api/cart, /api/cart/items, /api/cart/promo
+app.use('/api/cart', cartRoutes);
+
 // Любой другой адрес /api/... отвечает JSON, а не HTML-страницей с ошибкой
+// (этот обработчик должен стоять ПОСЛЕ всех маршрутов API)
 app.use('/api', (req, res) => {
     res.status(404).json({ message: 'Маршрут не найден' });
 });

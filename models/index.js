@@ -57,6 +57,9 @@ PriceComplaint.belongsTo(User, { foreignKey: 'user_id' });
 Product.hasMany(PriceComplaint, { foreignKey: 'product_id' });
 PriceComplaint.belongsTo(Product, { foreignKey: 'product_id' });
 
+PromoCode.hasMany(Cart, { foreignKey: 'promo_code_id' });
+Cart.belongsTo(PromoCode, { foreignKey: 'promo_code_id' });
+
 module.exports = {
   sequelize,
   User,
