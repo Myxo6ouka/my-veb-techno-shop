@@ -5,6 +5,7 @@ const authRoutes = require('./routes/auth');
 const adminRoutes = require('./routes/admin');
 const catalogRoutes = require('./routes/catalog');
 const cartRoutes = require('./routes/cart');
+const orderRoutes = require('./routes/orders');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -27,6 +28,9 @@ app.use('/api', catalogRoutes);
 
 // Корзина (только для вошедших): /api/cart, /api/cart/items, /api/cart/promo
 app.use('/api/cart', cartRoutes);
+
+// Заказы и оплата (только для вошедших): /api/orders, /api/orders/:id, /api/orders/:id/pay
+app.use('/api/orders', orderRoutes);
 
 // Любой другой адрес /api/... отвечает JSON, а не HTML-страницей с ошибкой
 // (этот обработчик должен стоять ПОСЛЕ всех маршрутов API)
