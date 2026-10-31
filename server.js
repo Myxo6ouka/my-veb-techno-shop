@@ -6,6 +6,10 @@ const adminRoutes = require('./routes/admin');
 const catalogRoutes = require('./routes/catalog');
 const cartRoutes = require('./routes/cart');
 const orderRoutes = require('./routes/orders');
+const auctionRoutes = require('./routes/auctions');
+const complaintRoutes = require('./routes/complaints');
+const resourceRoutes = require('./routes/product-resource');
+const { startScheduler } = require('./services/scheduler');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -32,6 +36,15 @@ app.use('/api/cart', cartRoutes);
 // Заказы и оплата (только для вошедших): /api/orders, /api/orders/:id, /api/orders/:id/pay
 app.use('/api/orders', orderRoutes);
 
+// Аукцион с падающей ценой: /api/auctions, /api/auctions/:id, /api/auctions/:id/buy
+app.use('/api/auctions', auctionRoutes);
+
+// Жалобы на цену: /api/complaints
+app.use('/api/complaints', complaintRoutes);
+
+// Остаточный ресурс б/у техники: /api/products/:id/resource, /api/resource/recalculate
+app.use('/api', resourceRoutes);
+
 // Любой другой адрес /api/... отвечает JSON, а не HTML-страницей с ошибкой
 // (этот обработчик должен стоять ПОСЛЕ всех маршрутов API)
 app.use('/api', (req, res) => {
@@ -51,6 +64,7 @@ async function startServer() {
 
         app.listen(PORT, () => {
             console.log(`Сервер запущен: http://localhost:${PORT}`);
+            startScheduler(); // фоновое снижение цен на аукционах и пересчёт ресурса
         });
     } catch (error) {
         console.error('Ошибка подключения к базе данных:', error);
