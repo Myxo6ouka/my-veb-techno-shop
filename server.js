@@ -3,6 +3,7 @@ const path = require('path');
 const { sequelize } = require('./models');
 const authRoutes = require('./routes/auth');
 const adminRoutes = require('./routes/admin');
+const adminShopRoutes = require('./routes/admin-shop');
 const catalogRoutes = require('./routes/catalog');
 const cartRoutes = require('./routes/cart');
 const orderRoutes = require('./routes/orders');
@@ -26,6 +27,9 @@ app.use('/api', authRoutes);
 
 // Админ-маршруты (только для роли admin): /api/admin/...
 app.use('/api/admin', adminRoutes);
+
+// Управление магазином (админ): /api/admin/orders, /api/admin/complaints, /api/admin/products
+app.use('/api/admin', adminShopRoutes);
 
 // Каталог: /api/categories, /api/manufacturers, /api/products, /api/products/:id
 app.use('/api', catalogRoutes);
