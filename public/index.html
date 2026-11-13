@@ -1,11 +1,752 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
-</head>
+<!doctype html>
+<html lang="ru">
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>ТехноМаркет — магазин техники</title>
+        <link rel="stylesheet" href="style.css">
+    </head>
 <body>
-    Привет мир!
+
+    <header>
+  <div class="top">
+    <div class="logo" onclick="goHome()">Техно<b>Маркет</b></div>
+    <form class="search" onsubmit="event.preventDefault(); doSearch();">
+      <input id="q" placeholder="Поиск товаров: смартфон, ноутбук, наушники…">
+      <button type="submit">Найти</button>
+    </form>
+    <div class="nav" id="nav"></div>
+  </div>
+</header>
+
+<main id="view"></main>
+<footer>ТехноМаркет — учебный проект. Оплата в демонстрационном режиме, реальные деньги не списываются.</footer>
+
+<div id="modal"></div>
+<div id="toasts"></div>
+
+<script>
+// ============================================================
+//  Основа
+// ============================================================
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const money = (v) => (v === null || v === undefined || v === '' ? '—' : Number(v).toLocaleString('ru-RU', { maximumFractionDigits: 2 }) + ' ₽');
+const dt = (s) => new Date(s).toLocaleString('ru-RU', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+
+let token = localStorage.getItem('token') || '';
+let me = null;
+try { me = JSON.parse(localStorage.getItem('me') || 'null'); } catch (e) { me = null; }
+if (!token) me = null;
+
+const S = {
+  view: 'catalog', cats: [], mans: [], cartCount: 0, delivery: 'Самовывоз', address: '',
+  adminTab: 'orders', aucFilter: 'Активен', timer: null, pendingEmail: '',
+  f: { search: '', category: '', manufacturer: '', min_price: '', max_price: '', used: '', in_stock: '', sort: '', page: 1, limit: 12 }
+};
+
+async function api(method, url, body) {
+  const opts = { method, headers: {} };
+  if (token) opts.headers.Authorization = 'Bearer ' + token;
+  if (body !== undefined) { opts.headers['Content-Type'] = 'application/json'; opts.body = JSON.stringify(body); }
+  let status = 0, data;
+  try {
+    const res = await fetch(url, opts);
+    status = res.status;
+    const text = await res.text();
+    try { data = JSON.parse(text); } catch (e) { data = { message: 'Некорректный ответ сервера' }; }
+  } catch (e) {
+    data = { message: 'Нет связи с сервером. Проверьте, что сайт запущен.' };
+  }
+  if (status === 401 && token && !url.startsWith('/api/login')) {
+    logout(); toast('Сессия истекла. Войдите снова', 'err'); openAuth('login');
+  }
+  return { ok: status >= 200 && status < 300, status, data };
+}
+
+function toast(text, type = '') {
+  const el = document.createElement('div');
+  el.className = 'toast ' + type;
+  el.textContent = text;
+  $('toasts').appendChild(el);
+  setTimeout(() => el.remove(), 4200);
+}
+const fail = (r) => toast((r.data && r.data.message) || 'Что-то пошло не так', 'err');
+
+function openModal(html, wide) {
+  $('modal').innerHTML = `<div class="overlay" onmousedown="if(event.target===this)closeModal()"><div class="modal ${wide ? 'wide' : ''}"><button class="x" onclick="closeModal()">×</button>${html}</div></div>`;
+}
+function closeModal() { $('modal').innerHTML = ''; }
+
+function emoji(p) {
+  const t = ((p.Category && p.Category.name) || '') + ' ' + (p.name || '');
+  const map = [[/смартфон|телефон|iphone|galaxy/i, '📱'], [/ноутбук|laptop|macbook/i, '💻'], [/планшет|ipad|tablet/i, '📲'], [/телевизор|tv|монитор/i, '📺'],
+    [/науш|колонк|аудио|гарнитур/i, '🎧'], [/камер|фото/i, '📷'], [/час|браслет/i, '⌚'], [/консол|игр|playstation|xbox/i, '🎮'],
+    [/холодил|стирал|пылесос|бытов|кофе|чайник/i, '🏠'], [/клавиатур|мыш/i, '⌨️'], [/принтер/i, '🖨️'], [/процессор|видеокарт|комплект|память/i, '🧩']];
+  for (const [re, e] of map) if (re.test(t)) return e;
+  return '📦';
+}
+function pic(p, cls = '') {
+  return `<div class="pic ${cls}"><span>${emoji(p)}</span>${p.image ? `<img src="${esc(p.image)}" alt="" loading="lazy" onerror="this.remove()">` : ''}</div>`;
+}
+
+// ============================================================
+//  Шапка и навигация
+// ============================================================
+function renderNav() {
+  const v = S.view;
+  let h = `<button class="${v === 'auctions' ? 'on' : ''}" onclick="show('auctions')">🔥 Аукцион</button>`;
+  if (token) h += `<button class="${v === 'orders' ? 'on' : ''}" onclick="show('orders')">📦 Заказы</button>`;
+  if (me && me.role === 'admin') h += `<button class="${v === 'admin' ? 'on' : ''}" onclick="show('admin')">⚙️ Управление</button>`;
+  h += `<button class="${v === 'cart' ? 'on' : ''}" onclick="show('cart')">🛒 Корзина${S.cartCount ? `<span class="badge-n">${S.cartCount}</span>` : ''}</button>`;
+  h += token ? `<span class="me">${esc(me ? me.email : '')}</span><button onclick="logout(true)">Выйти</button>` : `<button onclick="openAuth('login')">👤 Войти</button>`;
+  $('nav').innerHTML = h;
+}
+
+function show(view) {
+  S.view = view;
+  clearInterval(S.timer);
+  renderNav();
+  window.scrollTo(0, 0);
+  if (view === 'catalog') renderCatalog();
+  else if (view === 'cart') renderCart();
+  else if (view === 'orders') renderOrders();
+  else if (view === 'auctions') renderAuctions();
+  else if (view === 'admin') renderAdmin();
+}
+function goHome() {
+  Object.assign(S.f, { search: '', category: '', manufacturer: '', min_price: '', max_price: '', used: '', in_stock: '', sort: '', page: 1 });
+  $('q').value = '';
+  show('catalog');
+}
+function doSearch() { S.f.search = $('q').value.trim(); S.f.page = 1; show('catalog'); }
+
+function needLogin() {
+  if (token) return false;
+  toast('Войдите в аккаунт, чтобы продолжить');
+  openAuth('login');
+  return true;
+}
+
+// ============================================================
+//  Вход и регистрация
+// ============================================================
+function openAuth(tab = 'login', email = '') {
+  if (tab === 'login') {
+    openModal(`<h2>Вход</h2>
+      <label class="f">Email<input id="aEmail" type="email" value="${esc(email)}" autocomplete="username"></label>
+      <label class="f">Пароль<input id="aPass" type="password" autocomplete="current-password" onkeydown="if(event.key==='Enter')doLogin()"></label>
+      <div class="err-text" id="aErr"></div>
+      <button class="btn block" onclick="doLogin()">Войти</button>
+      <p class="muted" style="text-align:center">Нет аккаунта? <button class="link" onclick="openAuth('register')">Зарегистрироваться</button></p>`);
+  } else if (tab === 'register') {
+    openModal(`<h2>Регистрация</h2>
+      <label class="f">Email<input id="aEmail" type="email" value="${esc(email)}"></label>
+      <label class="f">Пароль (не короче 8 символов)<input id="aPass" type="password" autocomplete="new-password" onkeydown="if(event.key==='Enter')doRegister()"></label>
+      <div class="err-text" id="aErr"></div>
+      <button class="btn block" onclick="doRegister()">Создать аккаунт</button>
+      <p class="muted" style="text-align:center">Уже есть аккаунт? <button class="link" onclick="openAuth('login')">Войти</button></p>`);
+  } else {
+    S.pendingEmail = email || S.pendingEmail;
+    openModal(`<h2>Подтвердите email</h2>
+      <p class="muted">Мы отправили 6-значный код на <b>${esc(S.pendingEmail)}</b>. Введите его ниже.</p>
+      <label class="f">Код из письма<input id="aCode" maxlength="6" inputmode="numeric" style="font-size:22px;letter-spacing:6px;text-align:center" onkeydown="if(event.key==='Enter')doVerify()"></label>
+      <div class="err-text" id="aErr"></div>
+      <button class="btn block" onclick="doVerify()">Подтвердить</button>
+      <p style="text-align:center"><button class="link" onclick="doResend()">Отправить код ещё раз</button></p>`);
+  }
+  setTimeout(() => { const f = $('aEmail') || $('aCode'); if (f) f.focus(); }, 50);
+}
+const aErr = (t) => { $('aErr').textContent = t || ''; };
+
+async function doRegister() {
+  const email = $('aEmail').value.trim();
+  const r = await api('POST', '/api/register', { email, password: $('aPass').value });
+  if (!r.ok) return aErr(r.data.message);
+  S.pendingEmail = email.toLowerCase();
+  toast('Код подтверждения отправлен на почту', 'ok');
+  openAuth('verify', S.pendingEmail);
+}
+async function doVerify() {
+  const r = await api('POST', '/api/register/verify', { email: S.pendingEmail, code: $('aCode').value.trim() });
+  if (!r.ok) return aErr(r.data.message);
+  toast('Email подтверждён! Теперь войдите в аккаунт', 'ok');
+  openAuth('login', S.pendingEmail);
+}
+async function doResend() {
+  const r = await api('POST', '/api/register/resend', { email: S.pendingEmail });
+  r.ok ? toast('Новый код отправлен', 'ok') : fail(r);
+}
+async function doLogin() {
+  const email = $('aEmail').value.trim();
+  const r = await api('POST', '/api/login', { email, password: $('aPass').value });
+  if (!r.ok) {
+    if (r.status === 403) { S.pendingEmail = email.toLowerCase(); toast(r.data.message, 'err'); return openAuth('verify', S.pendingEmail); }
+    return aErr(r.data.message);
+  }
+  token = r.data.token; me = r.data.user;
+  localStorage.setItem('token', token); localStorage.setItem('me', JSON.stringify(me));
+  closeModal();
+  toast('Добро пожаловать, ' + me.email, 'ok');
+  await refreshCartCount();
+  show(S.view === 'admin' && me.role !== 'admin' ? 'catalog' : S.view);
+}
+function logout(manual) {
+  token = ''; me = null; S.cartCount = 0;
+  localStorage.removeItem('token'); localStorage.removeItem('me');
+  if (manual) { toast('Вы вышли из аккаунта'); show(['cart', 'orders', 'admin'].includes(S.view) ? 'catalog' : S.view); }
+  else renderNav();
+}
+async function refreshCartCount() {
+  if (!token) { S.cartCount = 0; return; }
+  const r = await api('GET', '/api/cart');
+  if (r.ok) S.cartCount = r.data.items_count;
+  renderNav();
+}
+
+// ============================================================
+//  Каталог
+// ============================================================
+function renderCatalog() {
+  const f = S.f;
+  const total = S.cats.reduce((a, c) => a + c.products_count, 0);
+  $('view').innerHTML = `
+  <div class="layout">
+    <aside class="filters card">
+      <h3>Категории</h3>
+      <div class="cat ${!f.category ? 'on' : ''}" onclick="setF('category','')">Все товары <span>${total}</span></div>
+      ${S.cats.map((c) => `<div class="cat ${String(f.category) === String(c.id) ? 'on' : ''}" onclick="setF('category','${c.id}')">${esc(c.name)} <span>${c.products_count}</span></div>`).join('')}
+      <div class="fgroup"><h3>Производитель</h3>
+        <select onchange="setF('manufacturer', this.value)"><option value="">Все</option>
+        ${S.mans.map((m) => `<option value="${m.id}" ${String(f.manufacturer) === String(m.id) ? 'selected' : ''}>${esc(m.name)} (${m.products_count})</option>`).join('')}</select></div>
+      <div class="fgroup"><h3>Цена, ₽</h3>
+        <div class="two"><input id="pMin" placeholder="от" value="${esc(f.min_price)}" onkeydown="if(event.key==='Enter')applyPrice()"><input id="pMax" placeholder="до" value="${esc(f.max_price)}" onkeydown="if(event.key==='Enter')applyPrice()"></div>
+        <button class="btn sec sm" style="margin-top:8px" onclick="applyPrice()">Применить</button></div>
+      <div class="fgroup"><h3>Состояние</h3>
+        <select onchange="setF('used', this.value)">
+          <option value="">Любое</option><option value="false" ${f.used === 'false' ? 'selected' : ''}>Новые</option><option value="true" ${f.used === 'true' ? 'selected' : ''}>Б/у</option></select>
+        <label class="opt" style="margin-top:10px"><input type="checkbox" ${f.in_stock === 'true' ? 'checked' : ''} onchange="setF('in_stock', this.checked ? 'true' : '')"> Только в наличии</label></div>
+      <div class="fgroup"><button class="btn sec sm block" onclick="goHome()">Сбросить фильтры</button></div>
+    </aside>
+    <div>
+      <div class="toolbar">
+        <div><h1 style="margin:0">${f.search ? 'Поиск: «' + esc(f.search) + '»' : 'Каталог товаров'}</h1><div class="muted" id="found"></div></div>
+        <select onchange="setF('sort', this.value)">
+          ${[['', 'По умолчанию'], ['price_asc', 'Сначала дешёвые'], ['price_desc', 'Сначала дорогие'], ['name_asc', 'По названию'], ['year_desc', 'По году выпуска'], ['newest', 'Новинки']]
+            .map(([v, t]) => `<option value="${v}" ${f.sort === v ? 'selected' : ''}>${t}</option>`).join('')}</select>
+      </div>
+      <div id="grid" class="grid"><div class="muted">Загрузка…</div></div>
+      <div id="pager" class="pager"></div>
+    </div>
+  </div>`;
+  loadProducts();
+}
+function setF(k, v) { S.f[k] = v; S.f.page = 1; renderCatalog(); }
+function applyPrice() { S.f.min_price = $('pMin').value.trim(); S.f.max_price = $('pMax').value.trim(); S.f.page = 1; renderCatalog(); }
+function goPage(p) { S.f.page = p; loadProducts(); window.scrollTo(0, 0); }
+
+async function loadProducts() {
+  const f = S.f;
+  const params = { search: f.search, category: f.category, manufacturer: f.manufacturer, min_price: f.min_price, max_price: f.max_price, used: f.used, in_stock: f.in_stock, sort: f.sort, page: f.page, limit: f.limit };
+  const qs = Object.entries(params).filter(([, v]) => v !== '').map(([k, v]) => k + '=' + encodeURIComponent(v)).join('&');
+  const r = await api('GET', '/api/products?' + qs);
+  if (S.view !== 'catalog' || !$('grid')) return;
+  if (!r.ok) { $('grid').innerHTML = `<div class="empty"><div class="big">⚠️</div>${esc(r.data.message)}</div>`; $('pager').innerHTML = ''; return; }
+  const d = r.data;
+  $('found').textContent = 'Найдено товаров: ' + d.total;
+  if (!d.items.length) {
+    $('grid').innerHTML = '<div class="empty" style="grid-column:1/-1"><div class="big">🔍</div>Ничего не найдено. Попробуйте изменить фильтры.</div>';
+    $('pager').innerHTML = ''; return;
+  }
+  $('grid').innerHTML = d.items.map((p) => `
+    <div class="pcard" onclick="openProduct(${p.id})">
+      <div class="tags">${p.used ? '<span class="tag used">Б/у</span>' : ''}${p.quantity <= 0 ? '<span class="tag out">Нет в наличии</span>' : ''}</div>
+      ${pic(p)}
+      <div class="pname">${esc(p.name)}</div>
+      <div class="pmeta">${esc(p.Category ? p.Category.name : '')}${p.Manufacturer ? ' · ' + esc(p.Manufacturer.name) : ''}</div>
+      <div class="pbottom">
+        <div class="price">${money(p.price)}</div>
+        <button class="btn sm" ${p.quantity <= 0 ? 'disabled' : ''} onclick="event.stopPropagation(); addToCart(${p.id})">В корзину</button>
+      </div>
+    </div>`).join('');
+  let pg = '';
+  if (d.pages > 1) {
+    for (let i = 1; i <= d.pages; i++) {
+      if (i === 1 || i === d.pages || Math.abs(i - d.page) <= 2) pg += `<button class="${i === d.page ? 'on' : ''}" onclick="goPage(${i})">${i}</button>`;
+      else if (Math.abs(i - d.page) === 3) pg += '<span class="muted">…</span>';
+    }
+  }
+  $('pager').innerHTML = pg;
+}
+
+async function addToCart(id, qty = 1) {
+  if (needLogin()) return;
+  const r = await api('POST', '/api/cart/items', { product_id: id, quantity: qty });
+  if (!r.ok) return fail(r);
+  S.cartCount = r.data.items_count; renderNav();
+  toast('Товар добавлен в корзину', 'ok');
+}
+
+// ---------- карточка товара ----------
+async function openProduct(id) {
+  const r = await api('GET', '/api/products/' + id);
+  if (!r.ok) return fail(r);
+  const p = r.data;
+  const inStock = p.quantity > 0;
+  const over = p.market_price != null && Number(p.price) > Number(p.market_price);
+  let used = '';
+  if (p.used) {
+    const prob = p.probability_of_failure;
+    used = `<div class="box"><h3>Б/у товар: состояние и ресурс</h3>
+      <div class="kv">
+        ${p.state ? `<div>Состояние</div><div>${esc(p.state)}</div>` : ''}
+        ${p.year_of_issue ? `<div>Год выпуска</div><div>${esc(p.year_of_issue)}</div>` : ''}
+        ${p.remaining_service_life != null ? `<div>Остаточный ресурс</div><div>${esc(p.remaining_service_life)}</div>` : ''}
+        ${prob != null ? `<div>Вероятность отказа</div><div>${esc(Number(prob) <= 1 ? Math.round(Number(prob) * 1000) / 10 : prob)}%</div>` : ''}
+      </div>
+      <button class="btn sec sm" style="margin-top:10px" onclick="calcResource(${p.id})">Рассчитать остаточный ресурс сейчас</button>
+      <div id="resBox"></div></div>`;
+  }
+  openModal(`
+    <div class="pdetail">
+      <div>${pic(p)}</div>
+      <div>
+        <h2 style="margin-right:20px">${esc(p.name)}</h2>
+        <div class="muted">${esc(p.Category ? p.Category.name : '')}${p.Manufacturer ? ' · ' + esc(p.Manufacturer.name) : ''}</div>
+        <div class="bigprice" style="margin:10px 0 2px">${money(p.price)}</div>
+        ${p.market_price != null ? `<div class="muted">Рыночная цена: ${money(p.market_price)}${over ? ' — цена выше рыночной' : ''}</div>` : ''}
+        <p style="margin:12px 0"><b style="color:${inStock ? 'var(--green)' : 'var(--red)'}">${inStock ? 'В наличии: ' + p.quantity + ' шт.' : 'Нет в наличии'}</b></p>
+        <div class="row">
+          <div class="qty"><button onclick="chgModalQty(-1)">−</button><b id="mq">1</b><button onclick="chgModalQty(1, ${p.quantity})">+</button></div>
+          <button class="btn" ${inStock ? '' : 'disabled'} onclick="addToCart(${p.id}, Number($('mq').textContent)); closeModal();">В корзину</button>
+        </div>
+        <button class="link" onclick="sendComplaint(${p.id})">Считаете цену завышенной? Сообщить</button>
+      </div>
+    </div>
+    ${p.description ? `<h3 style="margin-top:16px">Описание</h3><p style="white-space:pre-wrap">${esc(p.description)}</p>` : ''}
+    ${used}`, true);
+}
+function chgModalQty(d, max) {
+  const el = $('mq'); let v = Number(el.textContent) + d;
+  if (v < 1) v = 1; if (max && v > max) v = max; if (v > 99) v = 99;
+  el.textContent = v;
+}
+async function calcResource(id) {
+  const r = await api('GET', `/api/products/${id}/resource`);
+  const box = $('resBox');
+  if (!r.ok) { box.innerHTML = `<div class="err-text">${esc(r.data.message)}</div>`; return; }
+  const skip = ['product_id', 'name', 'used', 'year_of_issue', 'state', 'category'];
+  const labels = { remaining_service_life: 'Остаточный ресурс', probability_of_failure: 'Вероятность отказа', age: 'Возраст', age_years: 'Возраст, лет', wear: 'Износ', condition: 'Состояние' };
+  const rows = Object.entries(r.data).filter(([k, v]) => !skip.includes(k) && v !== null && typeof v !== 'object')
+    .map(([k, v]) => `<div>${esc(labels[k] || k.replace(/_/g, ' '))}</div><div><b>${esc(v)}</b></div>`).join('');
+  box.innerHTML = `<div class="kv" style="margin-top:10px">${rows || '<div>Результат</div><div>нет данных</div>'}</div>`;
+}
+async function sendComplaint(id) {
+  if (needLogin()) return;
+  const r = await api('POST', '/api/complaints', { product_id: id });
+  if (!r.ok) return fail(r);
+  if (r.data.price_changed) toast(`Цена пересмотрена: было ${money(r.data.old_price)}, стало ${money(r.data.price)}`, 'ok');
+  else toast(`Жалоба принята (${r.data.complaints_count} из ${r.data.threshold}). Когда жалоб наберётся достаточно, цена снизится`, 'ok');
+  closeModal(); if (S.view === 'catalog') loadProducts();
+}
+
+// ============================================================
+//  Корзина
+// ============================================================
+async function renderCart() {
+  if (!token) {
+    $('view').innerHTML = `<div class="empty"><div class="big">🛒</div><h2>Корзина доступна после входа</h2><button class="btn" onclick="openAuth('login')">Войти</button></div>`;
+    return;
+  }
+  const r = await api('GET', '/api/cart');
+  if (S.view !== 'cart') return;
+  if (!r.ok) { $('view').innerHTML = `<div class="empty">${esc(r.data.message)}</div>`; return; }
+  const c = r.data;
+  S.cartCount = c.items_count; renderNav();
+  if (!c.items.length) {
+    $('view').innerHTML = `<div class="empty"><div class="big">🛒</div><h2>Корзина пуста</h2><p>Добавьте товары из каталога</p><button class="btn" onclick="goHome()">Перейти в каталог</button></div>`;
+    return;
+  }
+  const canBuy = c.items.every((i) => i.available);
+  $('view').innerHTML = `<h1>Корзина</h1>
+  <div class="cartwrap">
+    <div class="card">
+      ${c.items.map((i) => `
+        <div class="crow">
+          ${pic({ name: i.name, image: i.image }, 'sm')}
+          <div class="info">
+            <div style="font-weight:600">${esc(i.name)}</div>
+            <div class="muted">${money(i.unit_price)} за шт.${i.available ? '' : ' · <span style="color:var(--red)">на складе осталось ' + i.stock + ' шт.</span>'}</div>
+          </div>
+          <div class="qty"><button onclick="cartQty(${i.id}, ${i.quantity - 1})">−</button><b>${i.quantity}</b><button onclick="cartQty(${i.id}, ${i.quantity + 1})">+</button></div>
+          <div class="price" style="min-width:100px;text-align:right">${money(i.line_total)}</div>
+          <button class="btn sec sm" title="Убрать" onclick="cartRemove(${i.id})">✕</button>
+        </div>`).join('')}
+      <div style="margin-top:12px"><button class="link" onclick="cartClear()">Очистить корзину</button></div>
+    </div>
+    <div>
+      <div class="card">
+        <h3>Ваш заказ</h3>
+        <div class="sumrow"><span>Товаров: ${c.items_count}</span><span>${money(c.subtotal)}</span></div>
+        ${c.promo ? `<div class="sumrow" style="color:${c.promo.valid ? 'var(--green)' : 'var(--red)'}"><span>Промокод ${esc(c.promo.code)} (−${c.promo.discount_percent}%)${c.promo.valid ? '' : ' — ' + esc(c.promo.reason)}</span><span>−${money(c.discount)}</span></div>` : ''}
+        <div class="sumrow total"><span>Итого</span><span>${money(c.total)}</span></div>
+        <div class="row" style="margin-top:12px;flex-wrap:nowrap">
+          <input id="promo" placeholder="Промокод" style="text-transform:uppercase" onkeydown="if(event.key==='Enter')applyPromo()">
+          <button class="btn sec sm" onclick="applyPromo()">ОК</button>
+        </div>
+        ${c.promo ? '<button class="link" onclick="removePromo()">Убрать промокод</button>' : ''}
+      </div>
+      <div class="card" style="margin-top:14px">
+        <h3>Получение</h3>
+        <label class="opt ${S.delivery === 'Самовывоз' ? 'on' : ''}"><input type="radio" name="dl" ${S.delivery === 'Самовывоз' ? 'checked' : ''} onchange="setDelivery('Самовывоз')"> Самовывоз из магазина (бесплатно)</label>
+        <label class="opt ${S.delivery === 'Курьер' ? 'on' : ''}"><input type="radio" name="dl" ${S.delivery === 'Курьер' ? 'checked' : ''} onchange="setDelivery('Курьер')"> Доставка курьером</label>
+        ${S.delivery === 'Курьер' ? `<label class="f">Адрес доставки<input id="addr" value="${esc(S.address)}" oninput="S.address=this.value" placeholder="Город, улица, дом, квартира"></label>` : ''}
+        <button class="btn block" style="margin-top:6px" ${canBuy ? '' : 'disabled'} onclick="checkout()">Оформить заказ</button>
+        ${canBuy ? '' : '<div class="err-text">Измените количество товаров, которых не хватает на складе</div>'}
+      </div>
+    </div>
+  </div>`;
+}
+async function cartCall(method, url, body, okText) {
+  const r = await api(method, url, body);
+  if (!r.ok) fail(r); else if (okText) toast(okText, 'ok');
+  renderCart();
+}
+const cartQty = (id, q) => (q < 1 ? cartRemove(id) : cartCall('PATCH', '/api/cart/items/' + id, { quantity: q }));
+const cartRemove = (id) => cartCall('DELETE', '/api/cart/items/' + id);
+const cartClear = () => cartCall('DELETE', '/api/cart', undefined, 'Корзина очищена');
+const removePromo = () => cartCall('DELETE', '/api/cart/promo');
+function applyPromo() { const code = $('promo').value.trim(); if (!code) return toast('Введите промокод', 'err'); cartCall('POST', '/api/cart/promo', { code }, 'Промокод применён'); }
+function setDelivery(d) { S.delivery = d; renderCart(); }
+
+async function checkout() {
+  if (S.delivery === 'Курьер' && S.address.trim().length < 5) return toast('Укажите адрес доставки', 'err');
+  const r = await api('POST', '/api/orders', { delivery_method: S.delivery, delivery_address: S.address });
+  if (!r.ok) return fail(r);
+  S.cartCount = 0; renderNav();
+  toast('Заказ №' + r.data.id + ' оформлен. Осталось его оплатить', 'ok');
+  S.view = 'orders'; renderNav(); await renderOrders();
+  openPay(r.data.id, r.data.total_amount);
+}
+
+// ============================================================
+//  Заказы и оплата
+// ============================================================
+const FLOW = ['Новый', 'Принят', 'Собран', 'Доставляется', 'Выдан'];
+function stepper(st) {
+  if (st === 'Отменён') return '<span class="pill red">Заказ отменён</span>';
+  const i = FLOW.indexOf(st);
+  return '<div class="steps">' + FLOW.map((s, k) => `<div class="step ${k <= i ? 'on' : ''}"><i></i>${s}</div>`).join('') + '</div>';
+}
+function payPill(s) {
+  const cls = { 'Оплачен': 'green', 'Ожидает оплаты': 'amber', 'Оплата при получении': 'blue', 'Возврат': 'gray' }[s] || 'gray';
+  return `<span class="pill ${cls}">${esc(s)}</span>`;
+}
+async function renderOrders() {
+  if (!token) { $('view').innerHTML = `<div class="empty"><div class="big">📦</div><h2>Войдите, чтобы увидеть заказы</h2><button class="btn" onclick="openAuth('login')">Войти</button></div>`; return; }
+  $('view').innerHTML = '<h1>Мои заказы</h1><div class="muted">Загрузка…</div>';
+  const r = await api('GET', '/api/orders');
+  if (S.view !== 'orders') return;
+  if (!r.ok) { $('view').innerHTML = `<div class="empty">${esc(r.data.message)}</div>`; return; }
+  if (!r.data.length) { $('view').innerHTML = `<div class="empty"><div class="big">📦</div><h2>Заказов пока нет</h2><button class="btn" onclick="goHome()">В каталог</button></div>`; return; }
+  const details = await Promise.all(r.data.slice(0, 20).map((o) => api('GET', '/api/orders/' + o.id)));
+  if (S.view !== 'orders') return;
+  $('view').innerHTML = '<h1>Мои заказы</h1>' + details.filter((d) => d.ok).map(({ data: o }) => `
+    <div class="card order">
+      <div class="ohead">
+        <div><b style="font-size:17px">Заказ №${o.id}</b> <span class="muted">от ${dt(o.created_at)}</span></div>
+        <div>${payPill(o.payment_status)}</div>
+      </div>
+      ${stepper(o.status)}
+      ${o.items.map((i) => `<div class="oitem"><span>${esc(i.name)} × ${i.quantity}</span><span>${money(i.line_total)}</span></div>`).join('')}
+      <div class="muted" style="margin-top:8px">
+        ${o.delivery_method === 'Самовывоз' ? 'Самовывоз' + (o.pickup_code ? ' · код получения: <b style="color:var(--text);font-size:16px">' + esc(o.pickup_code) + '</b>' : '') : 'Доставка курьером: ' + esc(o.delivery_address)}
+        ${o.discount_amount > 0 ? ' · скидка ' + money(o.discount_amount) : ''}
+      </div>
+      <div class="ohead" style="margin:10px 0 0;align-items:center">
+        <div class="price">Итого: ${money(o.total_amount)}</div>
+        ${o.payment_status === 'Ожидает оплаты' && o.status !== 'Отменён' ? `<button class="btn green" onclick="openPay(${o.id}, ${o.total_amount})">Оплатить</button>` : ''}
+      </div>
+    </div>`).join('');
+}
+
+function openPay(id, total) {
+  openModal(`<h2>Оплата заказа №${id}</h2>
+    <p class="muted" style="margin-top:0">К оплате: <b style="color:var(--text);font-size:18px">${money(total)}</b></p>
+    <label class="opt on" id="optCard"><input type="radio" name="pm" value="Карта" checked onchange="payMethodChanged()"> 💳 Банковской картой онлайн</label>
+    <label class="opt" id="optCash"><input type="radio" name="pm" value="Наличные" onchange="payMethodChanged()"> 💵 Наличными при получении</label>
+    <div id="cardForm">
+      <label class="f">Номер карты<input id="cNum" inputmode="numeric" maxlength="23" placeholder="0000 0000 0000 0000" oninput="this.value=this.value.replace(/\\D/g,'').replace(/(.{4})/g,'$1 ').trim()"></label>
+      <div class="two">
+        <label class="f">Срок (ММ/ГГ)<input id="cExp" maxlength="5" placeholder="08/28" oninput="let v=this.value.replace(/\\D/g,'').slice(0,4); this.value=v.length>2?v.slice(0,2)+'/'+v.slice(2):v"></label>
+        <label class="f">CVV<input id="cCvv" type="password" maxlength="4" inputmode="numeric" placeholder="•••"></label>
+      </div>
+      <div class="muted" style="font-size:12px">Демо-режим: деньги не списываются. Для проверки используйте карту <a href="#" onclick="fillCard('4242 4242 4242 4242'); return false;">4242 4242 4242 4242</a> (успешно) или <a href="#" onclick="fillCard('4000 0000 0000 0002'); return false;">4000 0000 0000 0002</a> (банк отклонит).</div>
+    </div>
+    <div class="err-text" id="payErr"></div>
+    <button class="btn green block" onclick="doPay(${id})">Подтвердить</button>`);
+}
+function fillCard(n) { $('cNum').value = n; $('cExp').value = '12/30'; $('cCvv').value = '123'; }
+function payMethodChanged() {
+  const card = document.querySelector('input[name=pm]:checked').value === 'Карта';
+  $('cardForm').style.display = card ? 'block' : 'none';
+  $('optCard').classList.toggle('on', card); $('optCash').classList.toggle('on', !card);
+}
+async function doPay(id) {
+  const method = document.querySelector('input[name=pm]:checked').value;
+  const body = { method };
+  if (method === 'Карта') body.card = { number: $('cNum').value, expiry: $('cExp').value, cvv: $('cCvv').value };
+  const r = await api('POST', `/api/orders/${id}/pay`, body);
+  if (!r.ok) { $('payErr').textContent = r.data.message; return; }
+  closeModal(); toast(r.data.message, 'ok'); renderOrders();
+}
+
+// ============================================================
+//  Аукцион
+// ============================================================
+async function renderAuctions() {
+  $('view').innerHTML = `<div class="toolbar"><div><h1 style="margin:0">🔥 Аукцион: цена падает</h1>
+    <div class="muted">Цена на товар снижается по таймеру. Успейте купить, пока не купил кто-то другой!</div></div>
+    <select onchange="S.aucFilter=this.value; renderAuctions()">
+      ${[['Активен', 'Идут сейчас'], ['Продан', 'Проданные'], ['Отменён', 'Отменённые'], ['all', 'Все']].map(([v, t]) => `<option value="${v}" ${S.aucFilter === v ? 'selected' : ''}>${t}</option>`).join('')}</select></div>
+    <div id="aucGrid" class="grid"><div class="muted">Загрузка…</div></div>`;
+  await loadAuctions();
+}
+async function loadAuctions() {
+  const r = await api('GET', '/api/auctions?status=' + encodeURIComponent(S.aucFilter));
+  if (S.view !== 'auctions' || !$('aucGrid')) return;
+  if (!r.ok) { $('aucGrid').innerHTML = `<div class="empty">${esc(r.data.message)}</div>`; return; }
+  if (!r.data.length) { $('aucGrid').innerHTML = '<div class="empty" style="grid-column:1/-1"><div class="big">🔥</div>Сейчас нет аукционов</div>'; return; }
+  const t0 = Date.now();
+  $('aucGrid').innerHTML = r.data.map((a) => {
+    const range = a.start_price - a.min_price;
+    const pct = range > 0 ? Math.min(100, Math.max(0, ((a.start_price - a.current_price) / range) * 100)) : 0;
+    const active = a.status === 'Активен';
+    return `<div class="acard">
+      <div style="position:relative">${pic({ name: a.product.name, image: a.product.image })}
+        <div class="tags"><span class="tag sale">−${a.discount_percent}%</span>${active ? '' : `<span class="tag">${esc(a.status)}</span>`}</div></div>
+      <div class="pname" style="height:auto;margin-bottom:6px">${esc(a.product.name || 'Товар №' + a.product.id)}</div>
+      <div><span class="abig">${money(a.current_price)}</span><span class="old">${money(a.start_price)}</span></div>
+      <div class="bar"><div style="width:${pct}%"></div></div>
+      <div class="muted" style="font-size:12px">Минимальная цена: ${money(a.min_price)}</div>
+      ${active ? (a.at_min_price
+        ? '<div class="muted" style="margin:8px 0">Достигнута минимальная цена</div>'
+        : `<div style="margin:10px 0 2px" class="muted">Следующее снижение (−${money(a.price_step)}) через</div><div class="timer" data-left="${a.next_drop_in_seconds}" data-t="${t0}">…</div>`) : ''}
+      ${active ? `<button class="btn block" style="margin-top:10px" onclick="openBuy(${a.id}, '${a.current_price}')">Купить за ${money(a.current_price)}</button>` : ''}
+    </div>`;
+  }).join('');
+  clearInterval(S.timer);
+  let reloading = false;
+  const tick = () => {
+    document.querySelectorAll('.timer').forEach((el) => {
+      const left = Number(el.dataset.left) - Math.floor((Date.now() - Number(el.dataset.t)) / 1000);
+      if (left > 0) el.textContent = `${String(Math.floor(left / 60)).padStart(2, '0')}:${String(left % 60).padStart(2, '0')}`;
+      else { el.textContent = 'обновляем цену…'; if (!reloading) { reloading = true; setTimeout(loadAuctions, 1200); } }
+    });
+  };
+  tick(); S.timer = setInterval(tick, 1000);
+}
+function openBuy(id, price) {
+  if (needLogin()) return;
+  openModal(`<h2>Покупка по аукциону</h2><p class="muted" style="margin-top:0">Цена сейчас: <b style="color:var(--text)">${money(price)}</b></p>
+    <label class="opt on"><input type="radio" name="bd" value="Самовывоз" checked onchange="$('bAddr').style.display='none'"> Самовывоз</label>
+    <label class="opt"><input type="radio" name="bd" value="Курьер" onchange="$('bAddr').style.display='block'"> Доставка курьером</label>
+    <label class="f" id="bAddr" style="display:none">Адрес доставки<input id="bAddrIn" placeholder="Город, улица, дом, квартира"></label>
+    <div class="err-text" id="buyErr"></div>
+    <button class="btn block" onclick="doBuy(${id})">Купить</button>`);
+}
+async function doBuy(id) {
+  const d = document.querySelector('input[name=bd]:checked').value;
+  const r = await api('POST', `/api/auctions/${id}/buy`, { delivery_method: d, delivery_address: $('bAddrIn').value });
+  if (!r.ok) { $('buyErr').textContent = r.data.message; return; }
+  closeModal(); toast('Товар ваш! Осталось оплатить заказ', 'ok');
+  S.view = 'orders'; renderNav(); await renderOrders();
+  openPay(r.data.order.id, r.data.order.total_amount);
+}
+
+// ============================================================
+//  Управление (для администратора)
+// ============================================================
+function renderAdmin() {
+  if (!me || me.role !== 'admin') { $('view').innerHTML = '<div class="empty"><div class="big">🔒</div><h2>Раздел доступен только администратору</h2></div>'; return; }
+  const tabs = [['orders', 'Заказы'], ['products', 'Товары'], ['complaints', 'Жалобы на цену'], ['auctions', 'Аукционы'], ['users', 'Пользователи']];
+  $('view').innerHTML = `<h1>Управление магазином</h1>
+    <div class="tabs">${tabs.map(([k, t]) => `<button class="${S.adminTab === k ? 'on' : ''}" onclick="S.adminTab='${k}'; renderAdmin()">${t}</button>`).join('')}</div>
+    <div id="adm"><div class="muted">Загрузка…</div></div>`;
+  ({ orders: admOrders, products: admProducts, complaints: admComplaints, auctions: admAuctions, users: admUsers })[S.adminTab]();
+}
+const admErr = (r) => { $('adm').innerHTML = `<div class="empty">${esc(r.data.message)}</div>`; };
+
+// --- заказы ---
+async function admOrders(status = '') {
+  const r = await api('GET', '/api/admin/orders?limit=50' + (status ? '&status=' + encodeURIComponent(status) : ''));
+  if (!r.ok) return admErr(r);
+  const opts = (cur) => [...FLOW.slice(1), 'Отменён'].map((s) => `<option ${s === cur ? 'selected' : ''}>${s}</option>`).join('');
+  $('adm').innerHTML = `<div class="row"><span class="muted">Фильтр по статусу:</span>
+    <select onchange="admOrders(this.value)"><option value="">Все</option>${[...FLOW, 'Отменён'].map((s) => `<option ${s === status ? 'selected' : ''}>${s}</option>`).join('')}</select>
+    <span class="muted">Всего: ${r.data.total}</span></div>
+    <div class="tablewrap"><table><tr><th>№</th><th>Дата</th><th>Клиент</th><th>Получение</th><th>Оплата</th><th>Сумма</th><th>Статус заказа</th></tr>
+    ${r.data.orders.map((o) => `<tr>
+      <td><b>${o.id}</b></td><td>${dt(o.created_at)}</td><td>${esc(o.user.email)}</td><td>${esc(o.delivery_method)}</td>
+      <td>${payPill(o.payment_status)}${o.payment_status === 'Оплата при получении' ? `<br><button class="btn sm green" style="margin-top:4px" onclick="admConfirmCash(${o.id})">Деньги получены</button>` : ''}</td>
+      <td>${money(o.total_amount)}</td>
+      <td>${['Выдан', 'Отменён'].includes(o.status) ? `<span class="pill ${o.status === 'Выдан' ? 'green' : 'red'}">${o.status}</span>`
+        : `${esc(o.status)} → <select id="os${o.id}">${opts(o.status)}</select> <button class="btn sm" onclick="admSetStatus(${o.id}, '${esc(status)}')">Сменить</button>`}</td></tr>`).join('')}
+    </table></div>`;
+}
+async function admSetStatus(id, filter) {
+  const r = await api('PATCH', `/api/admin/orders/${id}/status`, { status: $('os' + id).value });
+  r.ok ? toast('Статус заказа обновлён', 'ok') : fail(r);
+  admOrders(filter);
+}
+async function admConfirmCash(id) {
+  const r = await api('POST', `/api/orders/${id}/confirm-cash`);
+  r.ok ? toast('Оплата подтверждена', 'ok') : fail(r);
+  admOrders();
+}
+
+// --- товары ---
+async function admProducts(search = '') {
+  if (!S.cats.length) await loadRefs();
+  const r = await api('GET', '/api/admin/products?limit=30' + (search ? '&search=' + encodeURIComponent(search) : ''));
+  if (!r.ok) return admErr(r);
+  $('adm').innerHTML = `<div class="row">
+      <input id="apS" placeholder="Поиск по названию" value="${esc(search)}" onkeydown="if(event.key==='Enter')admProducts(this.value.trim())">
+      <button class="btn sec" onclick="admProducts($('apS').value.trim())">Найти</button>
+      <button class="btn" onclick="openProductForm()">+ Добавить товар</button>
+      <button class="btn sec" onclick="recalcResource()">Пересчитать ресурс б/у</button>
+      <span class="muted">Всего: ${r.data.total}</span></div>
+    <div class="tablewrap"><table><tr><th></th><th>ID</th><th>Название</th><th>Цена</th><th>Остаток</th><th>Статус</th><th>Действия</th></tr>
+    ${r.data.products.map((p) => `<tr>
+      <td>${pic(p, 'sm')}</td><td>${p.id}</td><td>${esc(p.name)}${p.used ? ' <span class="pill amber">б/у</span>' : ''}</td><td>${money(p.price)}</td><td>${p.quantity}</td><td>${esc(p.status)}</td>
+      <td style="white-space:nowrap"><button class="btn sm sec" onclick="openProductForm(${p.id})">Изменить</button>
+        <button class="btn sm" onclick="openAuctionForm(${p.id}, ${p.price}, '${esc(p.name).replace(/'/g, '')}')">Аукцион</button>
+        <button class="btn sm red" onclick="admDeleteProduct(${p.id})">Удалить</button></td></tr>`).join('')}
+    </table></div>`;
+}
+async function loadRefs() {
+  const [c, m] = await Promise.all([api('GET', '/api/categories'), api('GET', '/api/manufacturers')]);
+  if (c.ok) S.cats = c.data; if (m.ok) S.mans = m.data;
+}
+async function openProductForm(id) {
+  let p = { name: '', category_id: '', manufacturer_id: '', price: '', market_price: '', quantity: 0, year_of_issue: '', state: '', used: false, image: '', description: '', status: 'В наличии' };
+  if (id) { const r = await api('GET', '/api/admin/products/' + id); if (!r.ok) return fail(r); p = r.data; }
+  const v = (x) => esc(x === null || x === undefined ? '' : x);
+  const statuses = ['В наличии', 'Снят с продажи']; if (p.status && !statuses.includes(p.status)) statuses.push(p.status);
+  openModal(`<h2>${id ? 'Изменить товар' : 'Новый товар'}</h2>
+    <label class="f">Название<input id="pfName" value="${v(p.name)}"></label>
+    <div class="two">
+      <label class="f">Категория<select id="pfCat"><option value="">—</option>${S.cats.map((c) => `<option value="${c.id}" ${String(c.id) === String(p.category_id) ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}</select></label>
+      <label class="f">Производитель<select id="pfMan"><option value="">—</option>${S.mans.map((c) => `<option value="${c.id}" ${String(c.id) === String(p.manufacturer_id) ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}</select></label>
+      <label class="f">Цена, ₽<input id="pfPrice" value="${v(p.price)}"></label>
+      <label class="f">Рыночная цена, ₽<input id="pfMarket" value="${v(p.market_price)}"></label>
+      <label class="f">Количество на складе<input id="pfQty" value="${v(p.quantity)}"></label>
+      <label class="f">Год выпуска<input id="pfYear" value="${v(p.year_of_issue)}"></label>
+      <label class="f">Состояние<input id="pfState" value="${v(p.state)}" placeholder="например: хорошее"></label>
+      <label class="f">Статус<select id="pfStatus">${statuses.map((s) => `<option ${s === p.status ? 'selected' : ''}>${esc(s)}</option>`).join('')}</select></label>
+    </div>
+    <label class="opt"><input type="checkbox" id="pfUsed" ${p.used ? 'checked' : ''}> Б/у товар</label>
+    <label class="f">Ссылка на фото<input id="pfImage" value="${v(p.image)}" placeholder="https://…"></label>
+    <label class="f">Описание<textarea id="pfDesc" rows="3">${v(p.description)}</textarea></label>
+    <div class="err-text" id="pfErr"></div>
+    <button class="btn block" onclick="saveProduct(${id || 0})">Сохранить</button>`);
+}
+async function saveProduct(id) {
+  const g = (k) => $(k).value.trim();
+  const body = { name: g('pfName'), category_id: g('pfCat'), manufacturer_id: g('pfMan'), price: g('pfPrice'), quantity: g('pfQty'), used: $('pfUsed').checked, status: g('pfStatus') };
+  const opt = { market_price: g('pfMarket'), year_of_issue: g('pfYear'), state: g('pfState'), image: g('pfImage'), description: g('pfDesc') };
+  for (const [k, val] of Object.entries(opt)) { if (val !== '') body[k] = val; else if (id) body[k] = null; }
+  if (body.quantity === '') body.quantity = 0;
+  const r = await api(id ? 'PATCH' : 'POST', id ? '/api/admin/products/' + id : '/api/admin/products', body);
+  if (!r.ok) { $('pfErr').textContent = r.data.message; return; }
+  closeModal(); toast(id ? 'Товар сохранён' : 'Товар добавлен', 'ok'); S.cats = []; admProducts();
+}
+async function admDeleteProduct(id) {
+  if (!confirm('Удалить товар №' + id + '?')) return;
+  const r = await api('DELETE', '/api/admin/products/' + id);
+  r.ok ? toast('Товар удалён', 'ok') : fail(r);
+  admProducts();
+}
+async function recalcResource() {
+  const r = await api('POST', '/api/resource/recalculate');
+  r.ok ? toast('Остаточный ресурс б/у товаров пересчитан', 'ok') : fail(r);
+}
+function openAuctionForm(id, price, name) {
+  openModal(`<h2>Запустить аукцион</h2><p class="muted" style="margin-top:0">${name}</p>
+    <div class="two">
+      <label class="f">Стартовая цена, ₽<input id="afStart" value="${price}"></label>
+      <label class="f">Минимальная цена, ₽<input id="afMin"></label>
+      <label class="f">Шаг снижения, ₽<input id="afStep"></label>
+      <label class="f">Интервал, минут<input id="afInt" value="10"></label>
+    </div>
+    <div class="err-text" id="afErr"></div>
+    <button class="btn block" onclick="saveAuction(${id})">Запустить</button>`);
+}
+async function saveAuction(id) {
+  const r = await api('POST', '/api/auctions', { product_id: id, start_price: $('afStart').value.trim(), min_price: $('afMin').value.trim(), price_step: $('afStep').value.trim(), interval_minutes: $('afInt').value.trim() });
+  if (!r.ok) { $('afErr').textContent = r.data.message; return; }
+  closeModal(); toast('Аукцион №' + r.data.id + ' запущен', 'ok'); S.adminTab = 'auctions'; renderAdmin();
+}
+
+// --- жалобы ---
+async function admComplaints() {
+  const [s, l] = await Promise.all([api('GET', '/api/complaints/summary'), api('GET', '/api/admin/complaints?limit=50')]);
+  if (!s.ok) return admErr(s);
+  $('adm').innerHTML = `<h3>Товары с жалобами на цену <span class="muted">(при ${s.data.threshold} жалобах цена снижается автоматически)</span></h3>
+    ${s.data.products.length ? `<div class="tablewrap"><table><tr><th>Товар</th><th>Жалоб</th><th>Цена</th><th>Рыночная</th><th>Выше рынка</th><th></th></tr>
+    ${s.data.products.map((p) => `<tr><td>${esc(p.name)}</td><td><b>${p.complaints}</b></td><td>${money(p.price)}</td><td>${money(p.market_price)}</td>
+      <td>${p.over_market_percent == null ? '—' : p.over_market_percent + '%'}</td><td><button class="btn sm red" onclick="admDelComplaints(${p.product_id})">Отклонить все</button></td></tr>`).join('')}</table></div>`
+      : '<div class="empty">Необработанных жалоб нет</div>'}
+    ${l.ok && l.data.complaints.length ? `<h3 style="margin-top:18px">Все жалобы</h3><div class="tablewrap"><table><tr><th>Дата</th><th>Товар</th><th>Пользователь</th><th></th></tr>
+    ${l.data.complaints.map((c) => `<tr><td>${dt(c.created_at)}</td><td>${esc(c.product.name)}</td><td>${esc(c.user.email)}</td><td><button class="btn sm sec" onclick="admDelComplaint(${c.id})">Отклонить</button></td></tr>`).join('')}</table></div>` : ''}`;
+}
+async function admDelComplaint(id) { await api('DELETE', '/api/admin/complaints/' + id); admComplaints(); }
+async function admDelComplaints(pid) { await api('DELETE', '/api/admin/complaints/product/' + pid); admComplaints(); }
+
+// --- аукционы ---
+async function admAuctions() {
+  const r = await api('GET', '/api/auctions?status=all');
+  if (!r.ok) return admErr(r);
+  $('adm').innerHTML = `<p class="muted">Чтобы запустить аукцион, нажмите «Аукцион» у нужного товара во вкладке «Товары».</p>
+    ${r.data.length ? `<div class="tablewrap"><table><tr><th>№</th><th>Товар</th><th>Старт</th><th>Сейчас</th><th>Минимум</th><th>Шаг / интервал</th><th>Статус</th><th></th></tr>
+    ${r.data.map((a) => `<tr><td>${a.id}</td><td>${esc(a.product.name || a.product.id)}</td><td>${money(a.start_price)}</td><td><b>${money(a.current_price)}</b></td><td>${money(a.min_price)}</td>
+      <td>${money(a.price_step)} / ${a.interval_minutes} мин</td><td>${esc(a.status)}</td>
+      <td>${a.status === 'Активен' ? `<button class="btn sm red" onclick="admCancelAuction(${a.id})">Отменить</button>` : ''}</td></tr>`).join('')}</table></div>` : '<div class="empty">Аукционов нет</div>'}`;
+}
+async function admCancelAuction(id) {
+  if (!confirm('Отменить аукцион №' + id + '?')) return;
+  const r = await api('POST', `/api/auctions/${id}/cancel`);
+  r.ok ? toast('Аукцион отменён', 'ok') : fail(r);
+  admAuctions();
+}
+
+// --- пользователи ---
+async function admUsers() {
+  const r = await api('GET', '/api/admin/users');
+  if (!r.ok) return admErr(r);
+  $('adm').innerHTML = `<div class="tablewrap"><table><tr><th>ID</th><th>Email</th><th>Роль</th><th>Email подтверждён</th><th></th></tr>
+    ${r.data.map((u) => `<tr><td>${u.id}</td><td>${esc(u.email)}</td><td><span class="pill ${u.role === 'admin' ? 'blue' : 'gray'}">${u.role === 'admin' ? 'Администратор' : 'Покупатель'}</span></td>
+      <td>${u.confirmed ? 'да' : 'нет'}</td>
+      <td><button class="btn sm sec" onclick="admSetRole(${u.id}, '${u.role === 'admin' ? 'user' : 'admin'}')">${u.role === 'admin' ? 'Сделать покупателем' : 'Сделать администратором'}</button></td></tr>`).join('')}</table></div>`;
+}
+async function admSetRole(id, role) {
+  const r = await api('PATCH', `/api/admin/users/${id}/role`, { role });
+  r.ok ? toast('Роль изменена', 'ok') : fail(r);
+  admUsers();
+}
+
+// ============================================================
+//  Старт
+// ============================================================
+(async function init() {
+  renderNav();
+  const [c, m] = await Promise.all([api('GET', '/api/categories'), api('GET', '/api/manufacturers')]);
+  if (c.ok) S.cats = c.data;
+  if (m.ok) S.mans = m.data;
+  show('catalog');
+  if (token) refreshCartCount();
+})();
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeModal(); });
+</script>
 </body>
 </html>
