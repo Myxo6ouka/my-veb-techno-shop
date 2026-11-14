@@ -1,0 +1,438 @@
+РЕГИСТРАЦИЯ АККАУНТА
+Invoke-RestMethod -Method Post -Uri http://localhost:3000/api/register -ContentType 'application/json' -Body '{"email":"test@example.com","password":"Test12345"}'
+Invoke-RestMethod -Method Post -Uri http://localhost:3000/api/register/verify -ContentType 'application/json' -Body '{"email":"test@example.com","code":"123456"}'
+
+Администратор (admintechnoshop@gmail.com, пароль admin12345):
+$r = Invoke-RestMethod -Method Post -Uri http://localhost:3000/api/login -ContentType 'application/json' -Body '{"email":"admintechnoshop@gmail.com","password":"admin12345"}'
+$adminToken = $r.token
+$r
+Invoke-RestMethod -Uri http://localhost:3000/api/me -Headers @{ Authorization = "Bearer $adminToken" }
+Invoke-RestMethod -Uri http://localhost:3000/api/admin/users -Headers @{ Authorization = "Bearer $adminToken" }
+
+ВХОД В АККАУНТ
+Обычный пользователь (timurd@gmail.com, пароль mIlAnALOVE):
+$r = Invoke-RestMethod -Method Post -Uri http://localhost:3000/api/login -ContentType 'application/json' -Body '{"email":"timurd@gmail.com","password":"mIlAnALOVE"}'
+$userToken = $r.token
+Invoke-RestMethod -Uri http://localhost:3000/api/admin/users -Headers @{ Authorization = "Bearer $userToken" }
+
+///
+ХЕШИРОВАНИЕ+
+1. Вход админа
+$r = Invoke-RestMethod -Method Post -Uri http://localhost:3000/api/login -ContentType 'application/json' -Body '{"email":"admintechnoshop@gmail.com","password":"admin12345"}'
+$adminToken = $r.token
+$r
+
+2. Профиль по токену
+Invoke-RestMethod -Uri http://localhost:3000/api/me -Headers @{ Authorization = "Bearer $adminToken" }
+
+3. Админ-маршрут с токеном админа
+Invoke-RestMethod -Uri http://localhost:3000/api/admin/users -Headers @{ Authorization = "Bearer $adminToken" }
+
+4. Вход обычного пользователя
+$r = Invoke-RestMethod -Method Post -Uri http://localhost:3000/api/login -ContentType 'application/json' -Body '{"email":"timurd@gmail.com","password":"mIlAnALOVE"}'
+$userToken = $r.token
+
+5. Админ-маршрут с токеном обычного пользователя (ожидается ошибка 403)
+Invoke-RestMethod -Uri http://localhost:3000/api/admin/users -Headers @{ Authorization = "Bearer $userToken" }
+
+6. Админ-маршрут без токена (ожидается ошибка 401)
+Invoke-RestMethod -Uri http://localhost:3000/api/admin/users
+
+7. Неверный пароль (ожидается ошибка 401)
+Invoke-RestMethod -Method Post -Uri http://localhost:3000/api/login -ContentType 'application/json' -Body '{"email":"timurd@gmail.com","password":"wrong12345"}'
+
+8. Неподтверждённый пользователь (ожидается ошибка 403)
+Invoke-RestMethod -Method Post -Uri http://localhost:3000/api/login -ContentType 'application/json' -Body '{"email":"petrov@gmail.com","password":"r0b10x10ve"}'
+
+ПРОВЕРКА ТОКЕНА
+Invoke-RestMethod -Uri http://localhost:3000/api/me -Headers @{ Authorization = "Bearer abc.def.ghi" }
+///
+Шаг 2. Вход администратора
+$r = Invoke-RestMethod -Method Post -Uri http://localhost:3000/api/login -ContentType 'application/json' -Body '{"email":"admintechnoshop@gmail.com","password":"admin12345"}'
+$adminToken = $r.token
+$r
+Ожидаю token (длинная строка) и user с ролью admin.
+
+Шаг 3. Проверка защищённых маршрутов
+Профиль по токену:
+Invoke-RestMethod -Uri http://localhost:3000/api/me -Headers @{ Authorization = "Bearer $adminToken" }
+
+Список пользователей токеном админа (должен показать пользователей без паролей):
+Invoke-RestMethod -Uri http://localhost:3000/api/admin/users -Headers @{ Authorization = "Bearer $adminToken" }
+
+Шаг 4. Обычный пользователь и отказы
+$r = Invoke-RestMethod -Method Post -Uri http://localhost:3000/api/login -ContentType 'application/json' -Body '{"email":"timurd@gmail.com","password":"mIlAnALOVE"}'
+$userToken = $r.token
+
+Админ-маршрут токеном обычного пользователя (ожидаю 403, красная ошибка это нормально):
+Invoke-RestMethod -Uri http://localhost:3000/api/admin/users -Headers @{ Authorization = "Bearer $userToken" }
+
+Без токена (ожидаю 401):
+Invoke-RestMethod -Uri http://localhost:3000/api/admin/users
+
+Неверный пароль (ожидаю 401):
+Invoke-RestMethod -Method Post -Uri http://localhost:3000/api/login -ContentType 'application/json' -Body '{"email":"timurd@gmail.com","password":"wrong12345"}'
+
+Неподтверждённый пользователь (ожидаю 403 Email не подтверждён):
+Invoke-RestMethod -Method Post -Uri http://localhost:3000/api/login -ContentType 'application/json' -Body '{"email":"petrov@gmail.com","password":"r0b10x10ve"}'
+
+
+Что проверяем	Адрес (после localhost:3000)	Ожидаемый результат
+Категории	/api/categories	3 категории: Ноутбуки (products_count 3), Смартфоны (4), Комплектующие (3)
+Бренды	/api/manufacturers	5 брендов: Apple 2, ASUS 3, MSI 2, Samsung 2, Xiaomi 1
+Все товары	/api/products	total 10, page 1, pages 1, 10 товаров в items
+Поиск	/api/products?search=iphone	2 товара (id 2 и 6), регистр не важен
+Поиск по части слова	/api/products?search=asus	3 товара (id 1, 5, 9)
+Категория	/api/products?category=2	4 смартфона (id 2, 3, 6, 7)
+Несколько категорий	/api/products?category=1,3	6 товаров
+Бренд	/api/products?manufacturer=2	2 товара Apple (id 2, 6)
+Диапазон цен	/api/products?min_price=1000&max_price=3000	4 товара (id 3, 5, 6, 8)
+Только б/у	/api/products?used=true	2 товара (id 5, 6)
+Только новые	/api/products?used=false	8 товаров
+Только в наличии	/api/products?in_stock=true	9 товаров (нет id 8)
+Сортировка	/api/products?category=1&sort=price_asc	id 5 (1100), 4 (3200), 1 (4999.99)
+Страницы	/api/products?page=2&limit=3	total 10, pages 4, товары id 4, 5, 6
+Комбинация	/api/products?search=iphone&used=true	1 товар (id 6)
+Один товар	/api/products/1	ASUS ROG Strix G16 с вложенными Category и Manufacturer
+Нет товара	/api/products/999	404 Товар не найден
+Плохой id	/api/products/abc	400 Некорректный id товара
+Плохая цена	/api/products?min_price=abc	400 с пояснением
+Плохая сортировка	/api/products?sort=abc	400 со списком допустимых значений
+Несуществующий адрес	/api/abc	404 Маршрут не найден (JSON)
+
+
+
+
+
+
+
+Шаг 6. Проверка по порядку
+6.1. Войди и сохрани токен
+$r = Invoke-RestMethod -Method Post -Uri http://localhost:3000/api/login -ContentType 'application/json' -Body '{"email":"timurd@gmail.com","password":"mIlAnALOVE"}'
+$h = @{ Authorization = "Bearer $($r.token)" }
+
+Обе команды ничего не выводят, это нормально. Переменная $h живёт, пока открыт терминал, а токен действует 2 часа. Если позже придёт 401 Токен недействителен или истёк,
+выполни обе команды заново.
+Совет: ответы корзины содержат вложенные списки, и PowerShell показывает их обрезанно ({@{id=1...}}). Чтобы увидеть всё, добавляй в конец команды | ConvertTo-Json -Depth 5.
+
+6.2. Пустая корзина
+Invoke-RestMethod -Uri http://localhost:3000/api/cart -Headers $h | ConvertTo-Json -Depth 5
+Ожидаю: items пустой, items_count, subtotal, discount, total равны 0, promo равен null. Твоя старая тестовая позиция из test_date.sql не видна, 
+потому что она уже привязана к заказу.
+
+6.3. Добавь товар
+Invoke-RestMethod -Method Post -Uri http://localhost:3000/api/cart/items -Headers $h -ContentType 'application/json' -Body '{"product_id":1,"quantity":2}' | ConvertTo-Json -Depth 5
+Ожидаю: одна позиция, ноутбук ASUS, unit_price 4999.99, quantity 2, line_total 9999.98, subtotal 9999.98.
+
+6.4. Добавь тот же товар ещё раз (без quantity)
+Invoke-RestMethod -Method Post -Uri http://localhost:3000/api/cart/items -Headers $h -ContentType 'application/json' -Body '{"product_id":1}' | ConvertTo-Json -Depth 5
+Ожидаю: по-прежнему одна позиция, но quantity 3. Количество увеличилось, дубль не создан.
+
+6.5. Добавь второй товар
+Invoke-RestMethod -Method Post -Uri http://localhost:3000/api/cart/items -Headers $h -ContentType 'application/json' -Body '{"product_id":2}' | ConvertTo-Json -Depth 5
+Ожидаю: две позиции (ноутбук ×3 и iPhone ×1), items_count 4, subtotal 19199.97.
+
+6.6. Измени количество
+Сначала возьми номер позиции:
+$cart = Invoke-RestMethod -Uri http://localhost:3000/api/cart -Headers $h
+$cart.items | Format-Table id, name, quantity, line_total
+$id = $cart.items[0].id
+
+Теперь поменяй количество у первой позиции (ноутбука):
+Invoke-RestMethod -Method Patch -Uri "http://localhost:3000/api/cart/items/$id" -Headers $h -ContentType 'application/json' -Body '{"quantity":5}' | ConvertTo-Json -Depth 5
+Ожидаю: у ноутбука quantity 5, line_total 24999.95. С этого момента в корзине ноутбук ×5 и iPhone ×1, subtotal 29199.95.
+
+6.7. Проверь ошибки (красный текст ожидаем)
+Это главная часть проверки защиты. Каждая команда должна отказать:
+Команда (тело и адрес)	Ожидаемое сообщение
+PATCH .../items/$id с {"quantity":11}	Можно не более 10 шт. этого товара (в корзине уже 5)
+PATCH .../items/$id с {"quantity":0}	Количество: целое число от 1 до 99 ...
+POST /items с {"product_id":8}	Товара нет в наличии
+POST /items с {"product_id":5,"quantity":2}	Можно не более 1 шт. ...
+POST /items с {"product_id":999}	Товар не найден
+POST /items с {"product_id":"abc"}	Укажите product_id товара
+GET /api/cart без -Headers $h	Требуется авторизация
+
+Пример готовой команды для первой строки:
+Invoke-RestMethod -Method Patch -Uri "http://localhost:3000/api/cart/items/$id" -Headers $h -ContentType 'application/json' -Body '{"quantity":11}'
+Товары 5 и 8 появились в базе после test_catalog.sql (день 8). Если ты его не выполнял, строки с этими товарами дадут 404.
+
+6.8. Промокод
+Применение (регистр не важен, пробелы по краям игнорируются):
+Invoke-RestMethod -Method Post -Uri http://localhost:3000/api/cart/promo -Headers $h -ContentType 'application/json' -Body '{"code":"start10"}' | ConvertTo-Json -Depth 5
+Если ты шёл строго по порядку выше, ожидаю: promo.code START10, promo.valid true, subtotal 29199.95, discount 2920, total 26279.95.
+
+Замена другим кодом (действует один промокод):
+Invoke-RestMethod -Method Post -Uri http://localhost:3000/api/cart/promo -Headers $h -ContentType 'application/json' -Body '{"code":"SALE20"}' | ConvertTo-Json -Depth 5
+Ожидаю: discount 5839.99, total 23359.96.
+
+Недействительные коды должны отказать:
+Тело	Ожидаемое сообщение
+{"code":"OLD30"}	Срок действия промокода истёк
+{"code":"USED50"}	Лимит использований промокода исчерпан
+{"code":"NOPE"}	Промокод не найден
+{"code":""}	Введите промокод
+
+После отказа применённым остаётся прежний код (SALE20).
+Сейчас самое время сделать скриншот базы. В phpMyAdmin открой таблицу carts → Обзор: у твоей корзины в promo_code_id будет номер промокода SALE20, 
+а в cart_items → Обзор новые строки с order_id NULL.
+Теперь убери промокод:
+Invoke-RestMethod -Method Delete -Uri http://localhost:3000/api/cart/promo -Headers $h | ConvertTo-Json -Depth 5
+Ожидаю: promo равен null, discount 0, total равен subtotal.
+
+6.9. Удали позицию и очисти корзину
+Убери вторую позицию (iPhone), номер позиции берём из $cart:
+$id2 = $cart.items[1].id
+Invoke-RestMethod -Method Delete -Uri "http://localhost:3000/api/cart/items/$id2" -Headers $h | ConvertTo-Json -Depth 5
+Ожидаю: в корзине остался только ноутбук. Повтор той же команды должен вернуть Позиция не найдена в вашей корзине.
+
+Очистка всей корзины:
+powershell
+Invoke-RestMethod -Method Delete -Uri http://localhost:3000/api/cart -Headers $h | ConvertTo-Json -Depth 5
+Ожидаю: items пустой, суммы 0, promo равен null.
+
+6.10. Проверка изоляции пользователей (по желанию)
+Добавь товар под timurd, затем войди под администратором:
+$ra = Invoke-RestMethod -Method Post -Uri http://localhost:3000/api/login -ContentType 'application/json' -Body '{"email":"admintechnoshop@gmail.com","password":"admin12345"}'
+$ha = @{ Authorization = "Bearer $($ra.token)" }
+Invoke-RestMethod -Uri http://localhost:3000/api/cart -Headers $ha | ConvertTo-Json -Depth 5
+Ожидаю пустую корзину (у администратора своя). Попытка изменить чужую позицию (PATCH с $ha и номером позиции timurd) вернёт Позиция не найдена в вашей корзине.
+Это показывает, что чужую корзину изменить нельзя.
+
+
+
+Шаг 4. Проверка (второй терминал PowerShell)
+Вводите команды по одной.
+Вход:
+$r = Invoke-RestMethod -Method Post -Uri http://localhost:3000/api/login -ContentType 'application/json' -Body '{"email":"timurd@gmail.com","password":"mIlAnALOVE"}'
+$h = @{ Authorization = "Bearer $($r.token)" }
+Если дальше будет 401, выполните $r и посмотрите, как называется поле с токеном в вашем ответе.
+
+4.1 Пустая корзина. Сначала задайте тело заказа:
+$b = '{"delivery_method":"Самовывоз"}'
+Invoke-RestMethod -Method Post -Uri http://localhost:3000/api/orders -Headers $h -ContentType 'application/json; charset=utf-8' -Body ([Text.Encoding]::UTF8.GetBytes($b))
+Ожидаемо: красная ошибка. Чтобы увидеть её текст, введите:
+$Error[0].ErrorDetails.Message
+Должно быть «Корзина пуста» (код 400).
+
+4.2 Заказ с промокодом. Товар 1 стоит 4999.99, берём 2 штуки:
+Invoke-RestMethod -Method Post -Uri http://localhost:3000/api/cart/items -Headers $h -ContentType 'application/json' -Body '{"product_id":1,"quantity":2}'
+Invoke-RestMethod -Method Post -Uri http://localhost:3000/api/cart/promo -Headers $h -ContentType 'application/json' -Body '{"code":"START10"}'
+$o = Invoke-RestMethod -Method Post -Uri http://localhost:3000/api/orders -Headers $h -ContentType 'application/json; charset=utf-8' -Body ([Text.Encoding]::UTF8.GetBytes($b))
+$o
+Ожидаемо:
+status = «Новый», payment_status = «Ожидает оплаты»;
+discount_amount = 1000, total_amount = 8999.98;
+pickup_code вида CODE-1234;
+в items одна позиция: 2 шт. по 4999.99.
+
+Проверьте корзину и список:
+Invoke-RestMethod -Uri http://localhost:3000/api/cart -Headers $h
+
+Корзина должна быть пустой, промокода в ней нет.
+Invoke-RestMethod -Uri http://localhost:3000/api/orders -Headers $h
+В списке будет ваш новый заказ, самым первым.
+
+4.3 Оплата картой.
+Неверная карта:
+Invoke-RestMethod -Method Post -Uri "http://localhost:3000/api/orders/$($o.id)/pay" -Headers $h -ContentType 'application/json; charset=utf-8' -Body ([Text.Encoding]::UTF8.GetBytes('{"method":"Карта","card":{"number":"1234","expiry":"12/30","cvv":"123"}}'))
+Ошибка «Неверный номер карты» (400).
+
+Верная карта:
+Invoke-RestMethod -Method Post -Uri "http://localhost:3000/api/orders/$($o.id)/pay" -Headers $h -ContentType 'application/json; charset=utf-8' -Body ([Text.Encoding]::UTF8.GetBytes('{"method":"Карта","card":{"number":"4242 4242 4242 4242","expiry":"12/30","cvv":"123"}}'))
+Ожидаемо: «Оплата прошла успешно», card_last4 = 4242, в order: payment_status = «Оплачен», status = «Принят». Повторите эту же команду: ответ «Заказ уже оплачен» (409).
+
+4.4 Курьер, отказ банка, наличные.
+Курьер без адреса:
+Invoke-RestMethod -Method Post -Uri http://localhost:3000/api/cart/items -Headers $h -ContentType 'application/json' -Body '{"product_id":7,"quantity":1}'
+$c = '{"delivery_method":"Курьер"}'
+Invoke-RestMethod -Method Post -Uri http://localhost:3000/api/orders -Headers $h -ContentType 'application/json; charset=utf-8' -Body ([Text.Encoding]::UTF8.GetBytes($c))
+Ошибка «Для доставки курьером укажите адрес…» (400). Корзина при этом цела.
+
+Теперь с адресом:
+$c = '{"delivery_method":"Курьер","delivery_address":"г. Минск, ул. Ленина, 1"}'
+$o2 = Invoke-RestMethod -Method Post -Uri http://localhost:3000/api/orders -Headers $h -ContentType 'application/json; charset=utf-8' -Body ([Text.Encoding]::UTF8.GetBytes($c))
+В $o2 будет delivery_method = «Доставка курьером», адрес, pickup_code пустой.
+
+Карта, которую банк отклоняет:
+Invoke-RestMethod -Method Post -Uri "http://localhost:3000/api/orders/$($o2.id)/pay" -Headers $h -ContentType 'application/json; charset=utf-8' -Body ([Text.Encoding]::UTF8.GetBytes('{"method":"Карта","card":{"number":"4000 0000 0000 0002","expiry":"12/30","cvv":"123"}}'))
+Ошибка «Банк отклонил платёж» (402). Заказ остаётся «Ожидает оплаты».
+
+Наличные:
+Invoke-RestMethod -Method Post -Uri "http://localhost:3000/api/orders/$($o2.id)/pay" -Headers $h -ContentType 'application/json; charset=utf-8' -Body ([Text.Encoding]::UTF8.GetBytes('{"method":"Наличные"}'))
+Ожидаемо: payment_status = «Оплата при получении», status = «Принят», payment_method = «Наличные».
+
+4.5 Права доступа.
+Чужой заказ или несуществующий номер:
+Invoke-RestMethod -Uri http://localhost:3000/api/orders/9999 -Headers $h
+Ошибка «Заказ не найден» (404).
+
+Войдите админом:
+$a = Invoke-RestMethod -Method Post -Uri http://localhost:3000/api/login -ContentType 'application/json' -Body '{"email":"admintechnoshop@gmail.com","password":"admin12345"}'
+$ha = @{ Authorization = "Bearer $($a.token)" }
+
+Подтверждение получения денег:
+Invoke-RestMethod -Method Post -Uri "http://localhost:3000/api/orders/$($o2.id)/confirm-cash" -Headers $ha
+Ожидаемо: payment_status = «Оплачен». Тот же запрос с $h (обычный пользователь) даст 403.
+
+Шаг 5. Проверка в phpMyAdmin
+Для скриншотов (если понадобятся) выполните на вкладке SQL:
+SELECT * FROM orders ORDER BY id DESC;
+SELECT * FROM order_items ORDER BY id DESC;
+SELECT id, name, quantity FROM products WHERE id IN (1, 7);
+SELECT code, usage_limit FROM promo_codes WHERE code = 'START10';
+Ожидаемо:
+два новых заказа в orders с заполненными delivery_address и payment_method;
+их строки в order_items;
+остаток товара 1 стал 8, товара 7 стал 149;
+у START10 usage_limit = 99.
+
+
+
+АУКЦИОН
+Шаг 4. Запуск
+В терминале с сервером нажмите Ctrl+C.
+Проверьте файлы:
+node -e "console.log(typeof require('./routes/auctions'), typeof require('./routes/complaints'), typeof require('./routes/product-resource'))"
+
+Должно быть function function function.
+3. Запустите сервер:
+npm start
+Ожидаемо: «Сервер запущен», затем «Планировщик запущен: снижение цен каждые 10 с…» и строка про пересчёт ресурса («пересчитано товаров: 1, без года выпуска: …»).
+
+Шаг 5. Проверка (второй терминал PowerShell, команды по одной)
+Входы:
+$u = Invoke-RestMethod -Method Post -Uri http://localhost:3000/api/login -ContentType 'application/json' -Body '{"email":"timurd@gmail.com","password":"mIlAnALOVE"}'
+$h = @{ Authorization = "Bearer $($u.token)" }
+$a = Invoke-RestMethod -Method Post -Uri http://localhost:3000/api/login -ContentType 'application/json' -Body '{"email":"admintechnoshop@gmail.com","password":"admin12345"}'
+$ha = @{ Authorization = "Bearer $($a.token)" }
+
+5.1 Ресурс б/у техники (токен не нужен):
+Invoke-RestMethod -Uri http://localhost:3000/api/products/5/resource
+Ожидаемо для товара 5 (2021 год, «Хорошее», ноутбуки): age_months около 63, remaining_months около 7, wear_percent около 90, verdict «Низкий ресурс (меньше года)». Для товара без года выпуска будет ошибка 422.
+
+5.2 Создание аукциона (админ). Товар 3 стоит 1600, минимум 1500, шаг 50, каждую минуту:
+$r = Invoke-RestMethod -Method Post -Uri http://localhost:3000/api/auctions -Headers $ha -ContentType 'application/json' -Body '{"product_id":3,"min_price":1500,"price_step":50,"interval_minutes":1}'
+$r
+Ожидаемо: current_price 1600, min_price 1500, status «Активен», next_drop_in_seconds около 60.
+
+Ошибки, которые стоит проверить:
+обычным пользователем (-Headers $h): 403;
+та же команда повторно: 409, у товара уже есть аукцион;
+"min_price":2000: 400, так как минимум выше цены.
+
+5.3 Цена падает. Подождите около 2 минут. В окне сервера появятся строки «[аукцион] цена снижена у аукционов: 1». Потом:
+Invoke-RestMethod -Uri "http://localhost:3000/api/auctions/$($r.id)"
+
+Цена станет 1550, затем 1500, а на минимуме at_min_price = True и next_drop_at пустой. Ниже минимума цена не упадёт.
+В phpMyAdmin можно проверить:
+SELECT * FROM price_history ORDER BY id DESC;
+SELECT id, name, price FROM products WHERE id = 3;
+В истории появятся записи «Аукцион №…: снижение цены», а цена товара в каталоге совпадёт с ценой аукциона.
+
+5.4 Покупка (пользователь). Обязательно проверьте: без авторизации будет 401, без delivery_method 400.
+$b = '{"delivery_method":"Самовывоз"}'
+$buy = Invoke-RestMethod -Method Post -Uri "http://localhost:3000/api/auctions/$($r.id)/buy" -Headers $h -ContentType 'application/json; charset=utf-8' -Body ([Text.Encoding]::UTF8.GetBytes($b))
+$buy
+Ожидаемо: auction.status «Продан», заказ на текущую цену аукциона (1500, если он уже дошёл до минимума), payment_status «Ожидает оплаты», pickup_code вида CODE-1234. Остаток товара 3 уменьшился на 1. Повторная покупка даст 409.
+
+Оплатить заказ:
+Invoke-RestMethod -Method Post -Uri "http://localhost:3000/api/orders/$($buy.order.id)/pay" -Headers $h -ContentType 'application/json' -Body '{"method":"Наличные"}'
+
+5.5 Жалобы на цену. Товар 2 стоит 4200 при рыночной 3900. Одна жалоба уже есть от пользователя 2, ваша будет второй:
+Invoke-RestMethod -Method Post -Uri http://localhost:3000/api/complaints -Headers $h -ContentType 'application/json' -Body '{"product_id":2}'
+Ожидаемо: complaints_count = 2 из threshold = 3, price_changed = False. Повтор той же команды даёт 409 («Вы уже подавали жалобу»).
+
+Сводка для админа:
+Invoke-RestMethod -Uri http://localhost:3000/api/complaints/summary -Headers $ha
+
+Третья жалоба, от админа:
+Invoke-RestMethod -Method Post -Uri http://localhost:3000/api/complaints -Headers $ha -ContentType 'application/json' -Body '{"product_id":2}'
+Ожидаемо: price_changed = True, цена снижена с 4200 до 3990 (минус 5%), жалобы удалены. В price_history появилась запись с причиной «Жалобы пользователей (3)».
+
+5.6 Принудительный пересчёт ресурса (админ):
+Invoke-RestMethod -Method Post -Uri http://localhost:3000/api/resource/recalculate -Headers $ha
+Ожидаемо: updated — число б/у товаров с годом выпуска. В phpMyAdmin проверьте SELECT id, remaining_service_life, probability_of_failure FROM products WHERE used = 1;.
+
+Если что-то пошло не так
+Что видите	Причина и что делать
+Unknown column 'price_step'	не выполнена миграция, шаг 2
+Cannot find module '../services/…'	папка services создана не в корне проекта или файла в ней нет
+argument handler must be a function	пустой или неверный файл в routes\
+цена не падает	в окне сервера нет строки «Планировщик запущен» (проверьте SCHEDULER в .env) или у аукциона price_step пустой
+401	токен истёк, повторите вход (живёт 2 часа)
+
+
+
+АДМИН
+node -e "console.log(typeof require('./routes/admin-shop'))"
+
+Должно быть function.
+3. Запустите npm start.
+
+Шаг 3. Проверка (второй терминал PowerShell, команды по одной)
+Вход админа:
+$a = Invoke-RestMethod -Method Post -Uri http://localhost:3000/api/login -ContentType 'application/json' -Body '{"email":"admintechnoshop@gmail.com","password":"admin12345"}'
+$ha = @{ Authorization = "Bearer $($a.token)" }
+
+Вход обычного пользователя, для проверки запрета:
+$u = Invoke-RestMethod -Method Post -Uri http://localhost:3000/api/login -ContentType 'application/json' -Body '{"email":"timurd@gmail.com","password":"mIlAnALOVE"}'
+$h = @{ Authorization = "Bearer $($u.token)" }
+
+3.1 Доступ.
+Invoke-RestMethod -Uri http://localhost:3000/api/admin/orders -Headers $h
+Ожидаемо: ошибка 403. Без -Headers будет 401.
+
+3.2 Заказы.
+$o = Invoke-RestMethod -Uri http://localhost:3000/api/admin/orders -Headers $ha
+$o.total
+$o.orders | Format-Table id, status, payment_status, total_amount
+Ожидаемо: все заказы, самые новые сверху. Заказы, оформленные в днях 10 и 11, видны с email покупателя ($o.orders[0].user).
+
+Фильтр и пагинация:
+Invoke-RestMethod -Uri "http://localhost:3000/api/admin/orders?payment_status=Оплачен&limit=2" -Headers $ha
+
+Карточка и смена статуса (подставьте id заказа со статусом «Новый» или «Принят»):
+Invoke-RestMethod -Uri http://localhost:3000/api/admin/orders/1 -Headers $ha
+Invoke-RestMethod -Method Patch -Uri http://localhost:3000/api/admin/orders/1/status -Headers $ha -ContentType 'application/json; charset=utf-8' -Body ([Text.Encoding]::UTF8.GetBytes('{"status":"Собран"}'))
+Ожидаемо: status = «Собран». Попытка вернуть «Принят» даёт 409 («Назад по статусам нельзя»), несуществующий статус даёт 400.
+
+3.3 Отмена заказа. Сначала запомните остаток:
+Invoke-RestMethod -Uri http://localhost:3000/api/admin/products/1 -Headers $ha
+
+Отмените заказ, где есть этот товар:
+Invoke-RestMethod -Method Patch -Uri http://localhost:3000/api/admin/orders/1/status -Headers $ha -ContentType 'application/json; charset=utf-8' -Body ([Text.Encoding]::UTF8.GetBytes('{"status":"Отменён"}'))
+Ожидаемо: статус «Отменён», остаток товара вырос на количество из заказа. У оплаченного заказа payment_status станет «Возврат». Повторная отмена даёт 409.
+
+3.4 Жалобы. Если жалоб нет, подайте одну от пользователя: POST /api/complaints с {"product_id":2} (как в дне 11).
+Invoke-RestMethod -Uri http://localhost:3000/api/admin/complaints -Headers $ha
+Ожидаемо: список с названием товара, его ценой и рыночной ценой, email автора.
+Invoke-RestMethod -Method Delete -Uri http://localhost:3000/api/admin/complaints/product/2 -Headers $ha
+Ожидаемо: «Жалобы отклонены», removed = число отклонённых жалоб. Повтор даёт 404.
+
+3.5 Товары: список и поиск.
+Invoke-RestMethod -Uri "http://localhost:3000/api/admin/products?search=iphone&limit=5" -Headers $ha
+
+3.6 Добавление. Категория 1 и производитель 1 должны существовать (если нет, будет 400 с пояснением, подставьте свои id):
+$n = Invoke-RestMethod -Method Post -Uri http://localhost:3000/api/admin/products -Headers $ha -ContentType 'application/json; charset=utf-8' -Body ([Text.Encoding]::UTF8.GetBytes('{"name":"Тестовый смартфон","category_id":1,"manufacturer_id":1,"price":19999.90,"quantity":5,"year_of_issue":2024,"state":"Новое"}'))
+$n
+Ожидаемо: 201 и карточка с новым id, status «В наличии».
+Проверки ошибок (каждая даёт 400): цена 0, цена 1.234, имя из одного символа, category_id 9999.
+
+3.7 Изменение.
+Invoke-RestMethod -Method Patch -Uri "http://localhost:3000/api/admin/products/$($n.id)" -Headers $ha -ContentType 'application/json' -Body '{"price":17999,"quantity":8}'
+Ожидаемо: цена 17999, остаток 8. В phpMyAdmin выполните:
+SELECT * FROM price_history ORDER BY id DESC LIMIT 3;
+Должна быть запись 19999.90 → 17999 с причиной «Изменено администратором».
+Если у товара активный аукцион, изменение цены даст 409.
+
+3.8 Удаление.
+Invoke-RestMethod -Method Delete -Uri "http://localhost:3000/api/admin/products/$($n.id)" -Headers $ha
+Ожидаемо: «Товар удалён». Повторный запрос даёт 404.
+
+Товар из заказа удалить нельзя:
+Invoke-RestMethod -Method Delete -Uri http://localhost:3000/api/admin/products/1 -Headers $ha
+Ожидаемо: 409 («Товар есть в заказах…»), если товар 1 есть хотя бы в одном заказе.
+
+Чтобы увидеть текст ошибки PowerShell, после неудачной команды введите:
+$Error[0].ErrorDetails.Message
