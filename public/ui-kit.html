@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>UI-kit — TechnoShop</title>
+  <link rel="stylesheet" href="css/ui-kit.css">
+  <link rel="stylesheet" href="css/main.css">
+  <link rel="stylesheet" href="css/demo.css">
+</head>
+<body>
+  <main class="section">
+    <div class="container">
+      <h1>UI-kit TechnoShop</h1>
+      <p class="text-muted">Все базовые элементы интерфейса на одной странице.</p>
+
+      <h2 class="mt-4">Кнопки</h2>
+      <p>
+        <button class="btn" type="button">Основная</button>
+        <button class="btn btn--secondary" type="button">Вторичная</button>
+        <button class="btn btn--outline" type="button">Контурная</button>
+        <button class="btn btn--accent" type="button">Акцент</button>
+        <button class="btn btn--danger" type="button">Удалить</button>
+        <button class="btn" type="button" disabled>Отключена</button>
+        <button class="btn btn--sm" type="button">Малая</button>
+        <button class="btn btn--lg" type="button">Большая</button>
+      </p>
+
+      <h2 class="mt-4">Форма</h2>
+      <form class="demo-form" onsubmit="return false">
+        <div class="form-group">
+          <label class="form-label" for="demo-email">Email</label>
+          <input class="form-control" id="demo-email" type="email" placeholder="you@example.com">
+          <div class="form-hint">Подсказка под полем</div>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="demo-pass">Пароль</label>
+          <input class="form-control is-invalid" id="demo-pass" type="password">
+          <div class="form-error">Минимум 6 символов</div>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="demo-select">Доставка</label>
+          <select class="form-control" id="demo-select">
+            <option>Самовывоз</option>
+            <option>Курьер</option>
+          </select>
+        </div>
+        <button class="btn btn--block" type="submit">Отправить</button>
+      </form>
+
+      <h2 class="mt-4">Бейджи</h2>
+      <p>
+        <span class="badge">Инфо</span>
+        <span class="badge badge--success">Новый</span>
+        <span class="badge badge--warning">Б/у</span>
+        <span class="badge badge--danger">Нет в наличии</span>
+      </p>
+
+      <h2 class="mt-4">Уведомления</h2>
+      <div class="alert">Информационное сообщение</div>
+      <div class="alert alert--success">Заказ оформлен</div>
+      <div class="alert alert--warning">Цена скоро изменится</div>
+      <div class="alert alert--danger">Произошла ошибка</div>
+
+      <h2 class="mt-4">Карточка товара</h2>
+      <div class="grid grid--products">
+        <article class="card">
+          <div class="card__media" aria-hidden="true">💻</div>
+          <div class="card__body">
+            <div><span class="badge badge--warning">Б/у</span></div>
+            <h3 class="card__title">Ноутбук Lenovo ThinkPad</h3>
+            <p class="card__meta">Остаточный ресурс: 72%</p>
+            <div class="card__price">45 990,00 ₽ <del>52 000,00 ₽</del></div>
+            <button class="btn btn--sm btn--block" type="button">В корзину</button>
+          </div>
+        </article>
+      </div>
+
+      <h2 class="mt-4">Таблица</h2>
+      <table class="table">
+        <thead><tr><th>№</th><th>Товар</th><th>Сумма</th></tr></thead>
+        <tbody>
+          <tr><td>1</td><td>Наушники</td><td>3 490,00 ₽</td></tr>
+          <tr><td>2</td><td>Монитор</td><td>14 990,00 ₽</td></tr>
+        </tbody>
+      </table>
+
+      <h2 class="mt-4">Загрузка</h2>
+      <div class="spinner" role="status" aria-label="Загрузка"></div>
+    </div>
+  </main>
+</body>
+</html>

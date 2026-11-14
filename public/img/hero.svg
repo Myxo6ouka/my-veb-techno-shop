@@ -1,0 +1,105 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 500" preserveAspectRatio="xMaxYMid slice" role="img" aria-label="Монитор, ноутбук, смартфон и наушники">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#070b16"/>
+      <stop offset="0.55" stop-color="#0d1730"/>
+      <stop offset="1" stop-color="#0b2a3a"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#22d3ee" stop-opacity="0.38"/>
+      <stop offset="1" stop-color="#22d3ee" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glow2" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#6366f1" stop-opacity="0.30"/>
+      <stop offset="1" stop-color="#6366f1" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="screen" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0f172a"/>
+      <stop offset="1" stop-color="#13324a"/>
+    </linearGradient>
+    <linearGradient id="screen2" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#16243f"/>
+      <stop offset="1" stop-color="#1e3a5f"/>
+    </linearGradient>
+    <linearGradient id="body" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2b3a55"/>
+      <stop offset="1" stop-color="#18233a"/>
+    </linearGradient>
+    <linearGradient id="line" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#22d3ee"/>
+      <stop offset="1" stop-color="#818cf8"/>
+    </linearGradient>
+    <pattern id="dots" width="32" height="32" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1.2" fill="#38bdf8" fill-opacity="0.16"/>
+    </pattern>
+  </defs>
+
+  <!-- Фон -->
+  <rect width="1600" height="500" fill="url(#bg)"/>
+  <rect width="1600" height="500" fill="url(#dots)"/>
+  <ellipse cx="1180" cy="260" rx="520" ry="300" fill="url(#glow)"/>
+  <ellipse cx="1480" cy="120" rx="300" ry="200" fill="url(#glow2)"/>
+
+  <!-- Схемы (печатная плата) -->
+  <g fill="none" stroke="#22d3ee" stroke-opacity="0.22" stroke-width="2">
+    <path d="M0 430 H260 L300 390 H600 L640 430 H760"/>
+    <path d="M0 90 H180 L220 130 H520 L560 90 H760"/>
+    <path d="M120 500 V440 L160 400 H420"/>
+    <path d="M1300 0 V60 L1340 100 H1600"/>
+    <path d="M1000 500 V455 L1040 430 H1400"/>
+  </g>
+  <g fill="#22d3ee" fill-opacity="0.55">
+    <circle cx="760" cy="430" r="5"/>
+    <circle cx="760" cy="90" r="5"/>
+    <circle cx="420" cy="400" r="5"/>
+    <circle cx="1600" cy="100" r="5"/>
+    <circle cx="1400" cy="430" r="5"/>
+  </g>
+
+  <!-- Монитор -->
+  <rect x="840" y="110" width="360" height="225" rx="16" fill="url(#body)" stroke="#3b4d6b" stroke-width="2"/>
+  <rect x="853" y="123" width="334" height="199" rx="9" fill="url(#screen)"/>
+  <rect x="1000" y="335" width="40" height="36" fill="#1b2740"/>
+  <rect x="950" y="368" width="140" height="12" rx="6" fill="#2b3a55"/>
+
+  <!-- Экран монитора: падающая цена аукциона -->
+  <text x="875" y="154" font-family="Segoe UI, Arial, sans-serif" font-size="14" fill="#94a3b8">Аукцион · цена</text>
+  <g stroke="#334155" stroke-width="1">
+    <line x1="875" y1="190" x2="1165" y2="190"/>
+    <line x1="875" y1="230" x2="1165" y2="230"/>
+    <line x1="875" y1="270" x2="1165" y2="270"/>
+  </g>
+  <polyline points="878,182 930,182 930,208 982,208 982,238 1034,238 1034,262 1086,262 1086,288 1138,288 1138,300 1165,300"
+            fill="none" stroke="url(#line)" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+  <circle cx="1165" cy="300" r="7" fill="#22d3ee"/>
+  <rect x="1088" y="132" width="86" height="28" rx="14" fill="#22d3ee" fill-opacity="0.18" stroke="#22d3ee" stroke-opacity="0.6"/>
+  <text x="1131" y="151" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="15" font-weight="700" fill="#67e8f9">−30%</text>
+
+  <!-- Ноутбук -->
+  <rect x="1250" y="215" width="270" height="165" rx="12" fill="url(#body)" stroke="#3b4d6b" stroke-width="2"/>
+  <rect x="1261" y="226" width="248" height="143" rx="6" fill="url(#screen2)"/>
+  <rect x="1273" y="238" width="68" height="46" rx="6" fill="#22d3ee" fill-opacity="0.25"/>
+  <rect x="1349" y="238" width="68" height="46" rx="6" fill="#818cf8" fill-opacity="0.28"/>
+  <rect x="1425" y="238" width="72" height="46" rx="6" fill="#38bdf8" fill-opacity="0.22"/>
+  <rect x="1273" y="294" width="140" height="10" rx="5" fill="#94a3b8" fill-opacity="0.5"/>
+  <rect x="1273" y="312" width="100" height="10" rx="5" fill="#94a3b8" fill-opacity="0.3"/>
+  <rect x="1425" y="326" width="72" height="28" rx="8" fill="#22d3ee"/>
+  <path d="M1225 380 H1545 L1530 402 Q1385 412 1240 402 Z" fill="#33445f"/>
+  <rect x="1350" y="381" width="80" height="6" rx="3" fill="#1b2740"/>
+
+  <!-- Смартфон -->
+  <rect x="1148" y="236" width="90" height="170" rx="18" fill="#0f172a" stroke="#475569" stroke-width="3"/>
+  <rect x="1158" y="252" width="70" height="132" rx="8" fill="url(#screen2)"/>
+  <rect x="1186" y="241" width="14" height="4" rx="2" fill="#334155"/>
+  <circle cx="1177" cy="290" r="18" fill="#22d3ee" fill-opacity="0.3"/>
+  <rect x="1168" y="318" width="50" height="8" rx="4" fill="#94a3b8" fill-opacity="0.5"/>
+  <rect x="1168" y="334" width="36" height="8" rx="4" fill="#94a3b8" fill-opacity="0.3"/>
+  <rect x="1168" y="354" width="50" height="18" rx="9" fill="#22d3ee"/>
+
+  <!-- Наушники -->
+  <path d="M702 372 C702 285 818 285 818 372" fill="none" stroke="#cbd5e1" stroke-width="10" stroke-linecap="round"/>
+  <rect x="686" y="360" width="32" height="64" rx="14" fill="#22d3ee"/>
+  <rect x="802" y="360" width="32" height="64" rx="14" fill="#22d3ee"/>
+  <rect x="692" y="370" width="12" height="44" rx="6" fill="#0e7490"/>
+  <rect x="816" y="370" width="12" height="44" rx="6" fill="#0e7490"/>
+</svg>
