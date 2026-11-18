@@ -7,6 +7,7 @@
   <title>TechnoShop — магазин техники</title>
   <link rel="stylesheet" href="css/ui-kit.css">
   <link rel="stylesheet" href="css/main.css">
+  <link rel="stylesheet" href="css/auth.css">
 </head>
 <body>
 
@@ -39,11 +40,21 @@
 
       <div class="header-actions">
         <a class="btn btn--outline btn--sm cart-link" href="#cart" id="cart-link">
-          🛒 Корзина <span class="cart-link__count" id="cart-count">0</span>
-        </a>
-        <a class="btn btn--accent btn--sm" href="#login" id="login-link">Войти</a>
-        <button class="burger" id="burger" type="button"
-                aria-label="Открыть меню" aria-expanded="false" aria-controls="main-nav">☰</button>
+            🛒 Корзина <span class="cart-link__count" id="cart-count">0</span>
+          </a>
+
+          <!-- Блок для гостя (атрибут data-auth-open="login" откроет модальное окно, 
+              но ссылка href="login.html" сработает, если JS отключён) -->
+          <a class="btn btn--accent btn--sm" href="login.html" data-auth-guest data-auth-open="login">Войти</a>
+
+          <!-- Блок для авторизованного пользователя -->
+          <div class="auth-user" data-auth-user>
+            <span class="auth-user__name" data-auth-username></span>
+            <button class="auth-user__logout" type="button" data-auth-logout>Выйти</button>
+          </div>
+
+          <button class="burger" id="burger" type="button"
+                  aria-label="Открыть меню" aria-expanded="false" aria-controls="main-nav">☰</button>
       </div>
     </div>
   </header>
@@ -160,5 +171,6 @@
   </footer>
 
   <script src="js/app.js"></script>
+  <script src="js/auth.js"></script>
 </body>
 </html>

@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Регистрация — TechnoShop</title>
+  <link rel="stylesheet" href="css/ui-kit.css">
+  <link rel="stylesheet" href="css/auth.css">
+</head>
+<body class="auth-page">
+  <main class="auth-card" data-auth-scope>
+    <a class="auth-card__logo" href="index.html">TechnoShop</a>
+    <h1 class="auth-card__title">Регистрация</h1>
+    <p class="auth-card__subtitle">Мы отправим код подтверждения на вашу почту</p>
+
+    <div class="auth-pane is-active" data-pane="register">
+      <form class="auth-form" data-auth-form="register" novalidate>
+        <div class="auth-field">
+          <label for="reg-email">Email</label>
+          <input class="auth-input" id="reg-email" name="email" type="email"
+                 data-validate="email" autocomplete="email" placeholder="you@example.com">
+          <span class="auth-field__error"></span>
+        </div>
+
+        <div class="auth-field">
+          <label for="reg-password">Пароль</label>
+          <div class="auth-password">
+            <input class="auth-input" id="reg-password" name="password" type="password"
+                   data-validate="password" autocomplete="new-password" placeholder="Минимум 8 символов">
+            <button type="button" class="auth-password__toggle" aria-label="Показать пароль">👁</button>
+          </div>
+          <span class="auth-field__error"></span>
+        </div>
+
+        <div class="auth-field">
+          <label for="reg-password2">Повторите пароль</label>
+          <div class="auth-password">
+            <input class="auth-input" id="reg-password2" name="password2" type="password"
+                   data-validate="password2" autocomplete="new-password">
+            <button type="button" class="auth-password__toggle" aria-label="Показать пароль">👁</button>
+          </div>
+          <span class="auth-field__error"></span>
+        </div>
+
+        <div class="auth-alert" role="alert"></div>
+        <button type="submit" class="auth-btn">Зарегистрироваться</button>
+      </form>
+
+      <p class="auth-switch">Уже есть аккаунт? <a href="login.html">Войти</a></p>
+    </div>
+    <!-- панель ввода кода подтверждения добавляется скриптом auth.js -->
+  </main>
+
+  <script src="js/auth.js"></script>
+</body>
+</html>

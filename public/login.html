@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Вход — TechnoShop</title>
+  <link rel="stylesheet" href="css/ui-kit.css">
+  <link rel="stylesheet" href="css/auth.css">
+</head>
+<body class="auth-page">
+  <main class="auth-card" data-auth-scope>
+    <a class="auth-card__logo" href="index.html">TechnoShop</a>
+    <h1 class="auth-card__title">Вход в аккаунт</h1>
+    <p class="auth-card__subtitle">Введите email и пароль</p>
+
+    <div class="auth-pane is-active" data-pane="login">
+      <form class="auth-form" data-auth-form="login" novalidate>
+        <div class="auth-field">
+          <label for="login-email">Email</label>
+          <input class="auth-input" id="login-email" name="email" type="email"
+                 data-validate="email" autocomplete="email" placeholder="you@example.com">
+          <span class="auth-field__error"></span>
+        </div>
+
+        <div class="auth-field">
+          <label for="login-password">Пароль</label>
+          <div class="auth-password">
+            <input class="auth-input" id="login-password" name="password" type="password"
+                   data-validate="passwordLogin" autocomplete="current-password" placeholder="••••••••">
+            <button type="button" class="auth-password__toggle" aria-label="Показать пароль">👁</button>
+          </div>
+          <span class="auth-field__error"></span>
+        </div>
+
+        <div class="auth-alert" role="alert"></div>
+        <button type="submit" class="auth-btn">Войти</button>
+      </form>
+
+      <p class="auth-switch">Нет аккаунта? <a href="register.html">Зарегистрироваться</a></p>
+    </div>
+    <!-- панель ввода кода подтверждения добавляется скриптом auth.js -->
+  </main>
+
+  <script src="js/auth.js"></script>
+</body>
+</html>

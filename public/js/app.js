@@ -13,7 +13,7 @@
     productsUrl: '/api/products',
     categoriesUrl: '/api/categories',
     cartUrl: '/api/cart',
-    tokenKey: 'token',        // ключ токена в localStorage (поменяйте, если у вас другой)
+    tokenKey: 'techno_token',        // ключ токена в localStorage (поменяйте, если у вас другой)
     catalogLimit: 12,         // товаров в каталоге на главной
     suggestLimit: 6,          // подсказок в выпадающем списке
     resultsLimit: 24,         // товаров в результатах поиска
@@ -304,35 +304,35 @@
     try { localStorage.removeItem(CONFIG.tokenKey); } catch (err) { /* ignore */ }
   }
 
-  function initCartCounter() {
-    var loginLink = $('login-link');
-    if (!getToken()) { return; }
+function initCartCounter() {
+  if (!getToken()) { return; }
 
-    loginLink.textContent = 'Выйти';
-    loginLink.addEventListener('click', function (e) {
-      e.preventDefault();
-      dropToken();
-      location.reload();
-    });
-
-    fetch(CONFIG.cartUrl, { headers: authHeaders() })
-      .then(function (res) {
-        if (res.status === 401) { dropToken(); location.reload(); return null; }
-        return res.ok ? res.json() : null;
-      })
-      .then(function (cart) { if (cart) { setCartCount(cart); } })
-      .catch(function () { /* корзина недоступна — оставляем 0 */ });
-  }
+  fetch(CONFIG.cartUrl, { headers: authHeaders() })
+    .then(function (res) {
+      if (res.status === 401) {
+        if (window.TechnoAuth) { window.TechnoAuth.logout(); }
+        return null;
+      }
+      return res.ok ? res.json() : null;
+    })
+    .then(function (cart) { if (cart) { setCartCount(cart); } })
+    .catch(function () { /* корзина недоступна — оставляем 0 */ });
+}
 
   /* Кнопка «В корзину»: POST /api/cart/items { product_id } */
   function initAddToCart() {
     document.addEventListener('click', function (e) {
-      var btn = e.target.closest('[data-add-to-cart]');
-      if (!btn) { return; }
-      if (!getToken()) {
-        alert('Войдите в аккаунт, чтобы добавить товар в корзину.');
-        return;
+    var btn = e.target.closest('[data-add-to-cart]');
+    if (!btn) { return; } // <-- ЭТА СТРОЧКА ПРОПАЛА
+
+    if (!getToken()) {
+      if (window.TechnoAuth) {
+        window.TechnoAuth.open('login');
+      } else {
+        location.href = 'login.html';
       }
+      return;
+    }
 
       var label = btn.textContent;
       btn.disabled = true;
@@ -374,4 +374,6 @@
     initCartCounter();
     initAddToCart();
   });
+    document.addEventListener('auth:login', initCartCounter);
+  document.addEventListener('auth:logout', function () { setCartCount(null); });
 })();
