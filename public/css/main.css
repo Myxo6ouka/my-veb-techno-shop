@@ -436,3 +436,6 @@ main {
 
   h1 { font-size: var(--fs-xl); }
 }
+
+.category-tile__icon { overflow: hidden; font-weight: 700; color: var(--color-primary); }
+.category-tile__icon img { width: 100%; height: 100%; object-fit: cover; }

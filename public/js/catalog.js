@@ -20,10 +20,11 @@
     tokenKey: 'techno_token',
     pageSize: 12,
     suggestLimit: 6,
-    minQueryLength: 2,
+    minQueryLength: 1,
     debounceMs: 350,
     currency: 'Br',          // белорусский рубль (BYN)
-    mfrSearchFrom: 8         // с какого количества брендов показывать мини-поиск
+    mfrSearchFrom: 8,         // с какого количества брендов показывать мини-поиск
+    mfrVisible: 3           // сколько брендов показывать до нажатия «Ещё»
   };
 
   const SORTS = [
@@ -94,26 +95,21 @@
     try { return localStorage.getItem(CONFIG.tokenKey); } catch (e) { return null; }
   }
 
-  function categoryIcon(name) {
-    const n = String(name || '').toLowerCase();
-    const map = [
-      [/ноутбук|laptop/, '💻'],
-      [/смартфон|телефон|phone/, '📱'],
-      [/планшет/, '📲'],
-      [/наушник|аудио|колонк/, '🎧'],
-      [/монитор/, '🖥️'],
-      [/телевизор|тв\b/, '📺'],
-      [/игр|консол/, '🎮'],
-      [/камер|фото/, '📷'],
-      [/часы|браслет/, '⌚'],
-      [/клавиатур|мыш/, '⌨️'],
-      [/комплектующ|процессор|видеокарт|памят/, '🧩']
-    ];
-    for (let i = 0; i < map.length; i++) {
-      if (map[i][0].test(n)) { return map[i][1]; }
+  /* Заглушка, если у товара нет фото или ссылка не открылась */
+  const PLACEHOLDER = 'data:image/svg+xml;utf8,' + encodeURIComponent(
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">' +
+    '<rect width="200" height="200" fill="#e2e8f0"/>' +
+    '<text x="100" y="108" font-family="Arial" font-size="16" fill="#94a3b8" text-anchor="middle">Нет фото</text></svg>'
+  );
+
+  // битая ссылка на картинку -> заглушка (один раз, чтобы не зациклиться)
+  document.addEventListener('error', function (e) {
+    const img = e.target;
+    if (img && img.tagName === 'IMG' && img.classList.contains('card__img') && !img.dataset.failed) {
+      img.dataset.failed = '1';
+      img.src = PLACEHOLDER;
     }
-    return '📦';
-  }
+  }, true);
 
   async function fetchJson(url) {
     let res;
@@ -217,10 +213,28 @@
       '<span class="filter-opt__count">' + total + '</span></label>';
     html += refs.categories.map(function (c) {
       return '<label class="filter-opt"><input type="radio" name="category" value="' + escapeHtml(c.id) + '">' +
-        '<span class="filter-opt__name">' + categoryIcon(c.name) + ' ' + escapeHtml(c.name) + '</span>' +
+        '<span class="filter-opt__name">' + escapeHtml(c.name) + '</span>' +
         '<span class="filter-opt__count">' + (c.products_count || 0) + '</span></label>';
     }).join('');
     box.innerHTML = html;
+  }
+
+    let mfrExpanded = false;
+
+  function applyMfrCollapse() {
+    const box = $('filter-manufacturers');
+    const more = $('mfr-more');
+    const total = refs.manufacturers.length;
+    const searching = $('mfr-search').value.trim() !== '';
+    const needMore = total > CONFIG.mfrVisible;
+    const collapsed = needMore && !mfrExpanded && !searching;
+
+    box.classList.toggle('is-collapsed', collapsed);
+    Array.prototype.forEach.call(box.querySelectorAll('.is-extra'), function (el) {
+      el.style.display = collapsed ? 'none' : '';
+    });
+    more.classList.toggle('hidden', !needMore || searching);
+    more.textContent = mfrExpanded ? 'Свернуть' : 'Ещё ' + (total - CONFIG.mfrVisible);
   }
 
   function renderManufacturers() {
@@ -229,13 +243,21 @@
       box.innerHTML = '<div class="text-muted">Нет данных</div>';
       return;
     }
-    box.innerHTML = refs.manufacturers.map(function (m) {
-      return '<label class="filter-opt" data-name="' + escapeHtml(String(m.name).toLowerCase()) + '">' +
+    box.innerHTML = refs.manufacturers.map(function (m, i) {
+      return '<label class="filter-opt' + (i >= CONFIG.mfrVisible ? ' is-extra' : '') + '" data-name="' +
+        escapeHtml(String(m.name).toLowerCase()) + '">' +
         '<input type="checkbox" name="manufacturer" value="' + escapeHtml(m.id) + '">' +
         '<span class="filter-opt__name">' + escapeHtml(m.name) + '</span>' +
         '<span class="filter-opt__count">' + (m.products_count || 0) + '</span></label>';
     }).join('');
+
     $('mfr-search').classList.toggle('hidden', refs.manufacturers.length < CONFIG.mfrSearchFrom);
+
+    // если выбранный бренд оказался в «скрытой» части, сразу раскрываем список
+    mfrExpanded = refs.manufacturers.slice(CONFIG.mfrVisible).some(function (m) {
+      return state.manufacturer.indexOf(String(m.id)) !== -1;
+    });
+    applyMfrCollapse();
   }
 
   function renderSortOptions() {
@@ -358,11 +380,8 @@
     if (isUsed && p.state) { extra.push('Состояние: ' + p.state); }
     if (p.year_of_issue) { extra.push(p.year_of_issue + ' г.'); }
 
-    const icon = categoryIcon(p.Category && p.Category.name);
-    const media = p.image
-      ? '<img src="' + escapeHtml(p.image) + '" alt="' + escapeHtml(name) + '" loading="lazy" onerror="this.remove()">' +
-        '<span aria-hidden="true" class="card__fallback">' + icon + '</span>'
-      : '<span aria-hidden="true">' + icon + '</span>';
+    const media = '<img class="card__img" src="' + escapeHtml(p.image || PLACEHOLDER) +
+      '" alt="' + escapeHtml(name) + '" loading="lazy">';
 
     return '<article class="card' + (inStock ? '' : ' card--out') + '">' +
       '<div class="card__media">' + media +
@@ -535,6 +554,7 @@
       Array.prototype.forEach.call($('filter-manufacturers').querySelectorAll('.filter-opt'), function (el) {
         el.classList.toggle('hidden', !!q && el.getAttribute('data-name').indexOf(q) === -1);
       });
+      applyMfrCollapse();
     });
 
     $('filters-reset').addEventListener('click', resetAll);
@@ -560,9 +580,17 @@
   }
 
   /* ---------- События области результатов ---------- */
-  function initResults() {
+    function initResults() {
     // пагинация, чипы, сброс, повтор, «В корзину» — делегирование
     document.addEventListener('click', function (e) {
+        if (e.target.id === 'mfr-more') {
+            if (e.mfrHandled) { return; }
+            e.mfrHandled = true;
+            mfrExpanded = !mfrExpanded;
+            applyMfrCollapse();
+            return;
+        } 
+
       const pageBtn = e.target.closest('[data-page]');
       if (pageBtn && !pageBtn.disabled) {
         state.page = Number(pageBtn.getAttribute('data-page'));
@@ -612,10 +640,9 @@
       if (query.length < CONFIG.minQueryLength) { hideDropdown(); return; }
       const current = ++suggestId;
       try {
-        const params = new URLSearchParams({ search: query, limit: String(CONFIG.suggestLimit) });
-        const data = await fetchJson(CONFIG.productsUrl + '?' + params.toString());
+        const data = await fetchJson('/api/suggest?q=' + encodeURIComponent(query) + '&limit=' + CONFIG.suggestLimit);
         if (current !== suggestId) { return; }
-        const found = Array.isArray(data) ? data : (data.items || []);
+        const found = Array.isArray(data) ? data : [];
         dropdown.innerHTML = found.length
           ? found.map(function (p) {
               return '<a class="search__item" href="#" role="option" data-name="' + escapeHtml(p.name) + '">' +

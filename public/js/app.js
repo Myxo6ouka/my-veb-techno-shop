@@ -18,8 +18,20 @@
     suggestLimit: 6,          // подсказок в выпадающем списке
     resultsLimit: 24,         // товаров в результатах поиска
     searchDelay: 300,         // задержка перед запросом, мс
-    minQueryLength: 2
+    minQueryLength: 1
   };
+
+  var PLACEHOLDER = 'data:image/svg+xml;utf8,' + encodeURIComponent(
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><rect width="200" height="200" fill="#e2e8f0"/>' +
+    '<text x="100" y="108" font-family="Arial" font-size="16" fill="#94a3b8" text-anchor="middle">Нет фото</text></svg>'
+  );
+  document.addEventListener('error', function (e) {
+    var img = e.target;
+    if (img && img.tagName === 'IMG' && img.classList.contains('card__img') && !img.dataset.failed) {
+      img.dataset.failed = '1';
+      img.src = PLACEHOLDER;
+    }
+  }, true);
 
   var state = { category: null, categoryName: '' };
 
@@ -40,7 +52,7 @@
   function formatPrice(value) {
     var num = Number(value);
     if (isNaN(num)) { return '—'; }
-    return num.toLocaleString('ru-RU', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ₽';
+    return num.toLocaleString('ru-RU', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + '\u00A0Br';
   }
 
   function debounce(fn, delay) {
@@ -75,27 +87,6 @@
     });
   }
 
-  function categoryIcon(name) {
-    var n = String(name || '').toLowerCase();
-    var map = [
-      [/ноутбук|laptop/, '💻'],
-      [/смартфон|телефон|phone/, '📱'],
-      [/планшет/, '📲'],
-      [/наушник|аудио|колонк/, '🎧'],
-      [/монитор/, '🖥️'],
-      [/телевизор|тв\b/, '📺'],
-      [/игр|консол/, '🎮'],
-      [/камер|фото/, '📷'],
-      [/часы|браслет/, '⌚'],
-      [/клавиатур|мыш/, '⌨️'],
-      [/комплектующ|процессор|видеокарт|памят/, '🧩']
-    ];
-    for (var i = 0; i < map.length; i++) {
-      if (map[i][0].test(n)) { return map[i][1]; }
-    }
-    return '📦';
-  }
-
   /* ---------- Карточка товара ---------- */
   function productCard(p) {
     var name = p.name || 'Товар #' + p.id;
@@ -111,10 +102,8 @@
     if (p.Manufacturer && p.Manufacturer.name) { meta.push(p.Manufacturer.name); }
     if (p.Category && p.Category.name) { meta.push(p.Category.name); }
 
-    var icon = categoryIcon(p.Category && p.Category.name);
-    var media = p.image_url || p.image
-      ? '<img src="' + escapeHtml(p.image_url || p.image) + '" alt="' + escapeHtml(name) + '" loading="lazy">'
-      : '<span aria-hidden="true">' + icon + '</span>';
+    var media = '<img class="card__img" src="' + escapeHtml(p.image_url || p.image || PLACEHOLDER) +
+      '" alt="' + escapeHtml(name) + '" loading="lazy">';
 
     return '<article class="card">' +
       '<div class="card__media">' + media + '</div>' +
@@ -182,9 +171,11 @@
       .then(function (categories) {
         if (!categories.length) { return; }
         grid.innerHTML = categories.map(function (c) {
-          return '<a class="category-tile" href="#catalog" data-category="' + escapeHtml(c.id) +
+          return '<a class="category-tile" href="catalog.html" data-category="' + escapeHtml(c.id) +
             '" data-name="' + escapeHtml(c.name) + '">' +
-            '<span class="category-tile__icon" aria-hidden="true">' + categoryIcon(c.name) + '</span>' +
+            '<span class="category-tile__icon" aria-hidden="true">' + '<span class="category-tile__icon">' + (c.image
+              ? '<img src="' + escapeHtml(c.image) + '" alt="">'
+              : escapeHtml(String(c.name).charAt(0))) + '</span>' + + '</span>' +
             escapeHtml(c.name) +
             '<span class="category-tile__count">' +
             (c.products_count || 0) + ' шт.</span>' +
@@ -223,7 +214,7 @@
       if (query.length < CONFIG.minQueryLength) { hideDropdown(); return; }
       var current = ++requestId;
 
-      loadProducts({ search: query, limit: CONFIG.suggestLimit }).then(function (found) {
+      fetchJson('/api/suggest?q=' + encodeURIComponent(query) + '&limit=' + CONFIG.suggestLimit).then(function (found) {
         if (current !== requestId) { return; }
         if (!found.length) {
           dropdown.innerHTML = '<div class="search__empty">Ничего не найдено</div>';

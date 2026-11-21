@@ -220,4 +220,60 @@ router.get('/products/:id', async (req, res) => {
   }
 });
 
+// ---------- GET /api/suggest?q=...&limit=6 ----------
+// Подсказки для поиска: начало названия, начало любого слова, часть слова,
+// а если ничего не нашлось, то слова с опечаткой (1-2 буквы).
+const norm = (s) => String(s || '').toLowerCase().replace(/ё/g, 'е').trim();
+
+function editDistance(a, b) {
+  const dp = Array.from({ length: a.length + 1 }, (_, i) => [i]);
+  for (let j = 1; j <= b.length; j++) dp[0][j] = j;
+  for (let i = 1; i <= a.length; i++) {
+    for (let j = 1; j <= b.length; j++) {
+      dp[i][j] = Math.min(
+        dp[i - 1][j] + 1,
+        dp[i][j - 1] + 1,
+        dp[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)
+      );
+    }
+  }
+  return dp[a.length][b.length];
+}
+
+router.get('/suggest', async (req, res) => {
+  try {
+    const q = norm(req.query.q).slice(0, 50);
+    if (!q) return res.json([]);
+    const limit = Math.min(toPositiveInt(req.query.limit) || 6, 10);
+
+    const rows = await Product.findAll({ attributes: ['id', 'name', 'price', 'image'], raw: true });
+    const maxDist = q.length >= 6 ? 2 : q.length >= 3 ? 1 : 0;   // сколько опечаток допускаем
+    const scored = [];
+
+    for (const r of rows) {
+      const name = norm(r.name);
+      const words = name.split(/[\s\-\/(),.]+/).filter(Boolean);
+      let score = null;
+
+      if (name.startsWith(q)) score = 0;
+      else if (words.some((w) => w.startsWith(q))) score = 1;
+      else if (name.includes(q)) score = 2;
+      else if (maxDist > 0) {
+        let best = editDistance(q, name.slice(0, q.length));
+        for (const w of words) {
+          best = Math.min(best, editDistance(q, w), editDistance(q, w.slice(0, q.length)));
+        }
+        if (best <= maxDist) score = 3 + best;
+      }
+      if (score !== null) scored.push({ score, r });
+    }
+
+    scored.sort((a, b) => a.score - b.score || a.r.name.length - b.r.name.length);
+    res.json(scored.slice(0, limit).map((x) => x.r));
+  } catch (err) {
+    console.error('Ошибка подсказок поиска:', err);
+    res.status(500).json({ message: 'Ошибка сервера' });
+  }
+});
+
 module.exports = router;

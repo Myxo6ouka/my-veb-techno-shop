@@ -476,3 +476,29 @@
     flex: 1;
   }
 }
+
+.filter-list.is-collapsed .is-extra { display: none; }
+
+.filter-more {
+  margin-top: var(--space-2);
+  padding: 4px 8px;
+  font: inherit;
+  font-size: var(--fs-sm);
+  color: var(--color-primary);
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.filter-more:hover { text-decoration: underline; }
+
+/* пока список свёрнут: показываем все 8 пунктов целиком, без внутренней прокрутки */
+.filter-list--scroll {
+  max-height: none;
+}
+
+/* раскрытый список: ограничиваем высоту и прокручиваем внутри панели */
+.filter-list--scroll:not(.is-collapsed) {
+  max-height: 320px;
+  overflow-y: auto;
+}
