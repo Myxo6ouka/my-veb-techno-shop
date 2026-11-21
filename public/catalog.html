@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Каталог TechnoShop: новая и б/у электроника с фильтрами по категории, бренду, цене и состоянию.">
+  <title>Каталог — TechnoShop</title>
+  <link rel="stylesheet" href="css/ui-kit.css">
+  <link rel="stylesheet" href="css/main.css">
+  <link rel="stylesheet" href="css/auth.css">
+  <link rel="stylesheet" href="css/catalog.css">
+</head>
+<body>
+
+  <a class="visually-hidden" href="#main">Перейти к содержимому</a>
+
+  <!-- ============ Шапка (та же, что на главной) ============ -->
+  <header class="site-header">
+    <div class="container site-header__inner">
+      <a class="logo" href="index.html" aria-label="TechnoShop — на главную">
+        <span class="logo__mark" aria-hidden="true">⚡</span> TechnoShop
+      </a>
+
+      <nav class="main-nav" id="main-nav" aria-label="Основная навигация">
+        <a href="index.html">Главная</a>
+        <a href="catalog.html" class="is-active">Каталог</a>
+        <a href="index.html#categories">Категории</a>
+        <a href="index.html#about">О магазине</a>
+      </nav>
+
+      <div class="search" role="search">
+        <form class="search__form" id="search-form" autocomplete="off">
+          <label class="visually-hidden" for="search-input">Поиск товаров</label>
+          <input class="search__input" id="search-input" type="search"
+                 placeholder="Поиск: ноутбук, телефон, наушники…"
+                 aria-autocomplete="list" aria-controls="search-dropdown">
+          <button class="search__btn" type="submit">Найти</button>
+        </form>
+        <div class="search__dropdown hidden" id="search-dropdown" role="listbox" aria-label="Подсказки поиска"></div>
+      </div>
+
+      <div class="header-actions">
+        <a class="btn btn--outline btn--sm cart-link" href="index.html#cart" id="cart-link">
+          🛒 Корзина <span class="cart-link__count" id="cart-count">0</span>
+        </a>
+
+        <a class="btn btn--accent btn--sm" href="login.html" data-auth-guest data-auth-open="login">Войти</a>
+
+        <div class="auth-user" data-auth-user>
+          <span class="auth-user__name" data-auth-username></span>
+          <button class="auth-user__logout" type="button" data-auth-logout>Выйти</button>
+        </div>
+
+        <button class="burger" id="burger" type="button"
+                aria-label="Открыть меню" aria-expanded="false" aria-controls="main-nav">☰</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <div class="container catalog-page">
+
+      <nav class="breadcrumbs" aria-label="Хлебные крошки">
+        <a href="index.html">Главная</a>
+        <span aria-hidden="true">/</span>
+        <span>Каталог</span>
+      </nav>
+
+      <h1 class="catalog-page__title" id="catalog-heading">Каталог товаров</h1>
+
+      <div class="catalog-layout">
+
+        <!-- ============ Боковая панель фильтров ============ -->
+        <div class="filters-overlay" id="filters-overlay"></div>
+        <aside class="filters" id="filters" aria-label="Фильтры">
+          <div class="filters__head">
+            <h2 class="filters__title">Фильтры</h2>
+            <button class="filters__close" id="filters-close" type="button" aria-label="Закрыть фильтры">×</button>
+          </div>
+
+          <form id="filters-form" autocomplete="off" onsubmit="return false">
+
+            <fieldset class="filter-group">
+              <legend class="filter-group__title">Категория</legend>
+              <div class="filter-list" id="filter-categories">
+                <div class="text-muted">Загрузка…</div>
+              </div>
+            </fieldset>
+
+            <fieldset class="filter-group">
+              <legend class="filter-group__title">Производитель</legend>
+              <label class="visually-hidden" for="mfr-search">Найти производителя</label>
+              <input class="form-control filter-search hidden" id="mfr-search" type="search" placeholder="Найти бренд…">
+              <div class="filter-list filter-list--scroll" id="filter-manufacturers">
+                <div class="text-muted">Загрузка…</div>
+              </div>
+            </fieldset>
+
+            <fieldset class="filter-group">
+              <legend class="filter-group__title">Цена, Br</legend>
+              <div class="price-range">
+                <label class="visually-hidden" for="price-min">Цена от</label>
+                <input class="form-control" id="price-min" name="min_price" type="text" inputmode="decimal" placeholder="от">
+                <span aria-hidden="true">—</span>
+                <label class="visually-hidden" for="price-max">Цена до</label>
+                <input class="form-control" id="price-max" name="max_price" type="text" inputmode="decimal" placeholder="до">
+              </div>
+              <div class="form-error hidden" id="price-error"></div>
+            </fieldset>
+
+            <fieldset class="filter-group">
+              <legend class="filter-group__title">Состояние</legend>
+              <div class="filter-list">
+                <label class="filter-opt"><input type="radio" name="used" value="" checked><span class="filter-opt__name">Любое</span></label>
+                <label class="filter-opt"><input type="radio" name="used" value="false"><span class="filter-opt__name">Новые</span></label>
+                <label class="filter-opt"><input type="radio" name="used" value="true"><span class="filter-opt__name">Б/у</span></label>
+              </div>
+            </fieldset>
+
+            <fieldset class="filter-group">
+              <legend class="filter-group__title">Наличие</legend>
+              <label class="filter-opt"><input type="checkbox" name="in_stock" value="true"><span class="filter-opt__name">Только в наличии</span></label>
+            </fieldset>
+
+            <div class="filters__actions">
+              <button class="btn btn--outline btn--block" id="filters-reset" type="button">Сбросить фильтры</button>
+              <button class="btn btn--block filters__apply" id="filters-apply" type="button">Показать товары</button>
+            </div>
+          </form>
+        </aside>
+
+        <!-- ============ Результаты ============ -->
+        <section class="catalog-results" aria-live="polite">
+          <div class="catalog-toolbar">
+            <button class="btn btn--outline btn--sm filters-toggle" id="filters-toggle" type="button">⚙ Фильтры <span class="filters-toggle__count hidden" id="filters-toggle-count">0</span></button>
+            <div class="catalog-toolbar__found" id="found">Загрузка…</div>
+            <div class="catalog-toolbar__sort">
+              <label for="sort-select">Сортировка</label>
+              <select class="form-control" id="sort-select"></select>
+            </div>
+          </div>
+
+          <div class="chips hidden" id="chips"></div>
+
+          <div class="alert alert--danger hidden" id="catalog-error"></div>
+          <div class="spinner hidden" id="catalog-spinner" role="status" aria-label="Загрузка"></div>
+
+          <div class="grid grid--products catalog-grid" id="product-grid"></div>
+
+          <nav class="pager" id="pager" aria-label="Страницы"></nav>
+        </section>
+
+      </div>
+    </div>
+  </main>
+
+  <!-- ============ Подвал ============ -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="site-footer__grid">
+        <div>
+          <a class="logo" href="index.html"><span class="logo__mark" aria-hidden="true">⚡</span> TechnoShop</a>
+          <p>Учебный проект: магазин новой и б/у техники.</p>
+        </div>
+        <div>
+          <h4>Магазин</h4>
+          <ul>
+            <li><a href="catalog.html">Каталог</a></li>
+            <li><a href="index.html#auctions">Аукционы</a></li>
+            <li><a href="index.html#cart">Корзина</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4>Покупателям</h4>
+          <ul>
+            <li><a href="index.html#about">О магазине</a></li>
+            <li><a href="index.html#delivery">Доставка и оплата</a></li>
+            <li><a href="index.html#complaints">Жалобы на цену</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4>Контакты</h4>
+          <ul>
+            <li>admintechnoshop@gmail.com</li>
+            <li>Пн–Пт, 9:00–18:00</li>
+          </ul>
+        </div>
+      </div>
+      <div class="site-footer__bottom">© 2026 TechnoShop. Все права защищены.</div>
+    </div>
+  </footer>
+
+  <div class="toast-box" id="toast-box" aria-live="polite"></div>
+
+  <!-- app.js на этой странице НЕ нужен: у каталога свой catalog.js -->
+  <script src="js/auth.js"></script>
+  <script src="js/catalog.js"></script>
+</body>
+</html>
