@@ -347,3 +347,29 @@ body.auth-no-scroll {
     padding: 24px 18px;
   }
 }
+
+.auth-user__admin {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 10px;
+  color: #22d3ee;
+  border: 1px solid #22d3ee;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.auth-user__admin:hover {
+  color: #fff;
+  background: rgba(34, 211, 238, .12);
+  text-decoration: none;
+}
+
+.auth-user__admin.is-hidden {
+  display: none !important;
+}
+
+@media (max-width: 1100px) {
+  .auth-user__admin { font-size: 11px; padding: 6px 8px; }
+}

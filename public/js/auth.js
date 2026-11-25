@@ -358,6 +358,25 @@
     qsa(document, '[data-auth-username]').forEach(function (el) {
       el.textContent = user && user.email ? user.email : '';
     });
+
+    // Ссылка на административную панель показывается только администратору.
+    qsa(document, '.auth-user').forEach(function (container) {
+      var adminLink = container.querySelector('[data-admin-auctions-link]');
+      if (user && user.role === 'admin') {
+        if (!adminLink) {
+          adminLink = document.createElement('a');
+          adminLink.href = 'admin-auctions.html';
+          adminLink.className = 'auth-user__admin';
+          adminLink.setAttribute('data-admin-auctions-link', '');
+          adminLink.textContent = 'Аукционы и жалобы';
+          var logoutButton = container.querySelector('[data-auth-logout]');
+          container.insertBefore(adminLink, logoutButton || null);
+        }
+        adminLink.classList.remove('is-hidden');
+      } else if (adminLink) {
+        adminLink.classList.add('is-hidden');
+      }
+    });
   }
 
   function logout() {

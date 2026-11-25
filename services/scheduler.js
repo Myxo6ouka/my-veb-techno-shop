@@ -12,7 +12,8 @@ function startScheduler() {
     console.log('Планировщик отключён (SCHEDULER=off)');
     return;
   }
-  const tick = Math.max(5, Number(process.env.AUCTION_TICK_SECONDS) || 60);
+  // Частый проход нужен, чтобы закрыть аукцион примерно через 30 секунд после минимума.
+  const tick = Math.max(1, Number(process.env.AUCTION_TICK_SECONDS) || 5);
 
   let dropping = false; // защита от наложения: новый проход не стартует, пока идёт прошлый
   const dropJob = async () => {
@@ -41,7 +42,7 @@ function startScheduler() {
   resourceJob();
   timers.push(setInterval(dropJob, tick * 1000));
   timers.push(setInterval(resourceJob, 24 * 60 * 60 * 1000));
-  console.log(`Планировщик запущен: снижение цен каждые ${tick} с, пересчёт ресурса раз в сутки`);
+  console.log(`Планировщик запущен: обновление аукционов каждые ${tick} с, пересчёт ресурса раз в сутки`);
 }
 
 function stopScheduler() {

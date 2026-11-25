@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Аукционы TechnoShop: цена на технику падает по таймеру. Успейте купить выгодно.">
+  <title>Аукционы — TechnoShop</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>⚡</text></svg>">
+  <link rel="stylesheet" href="css/ui-kit.css">
+  <link rel="stylesheet" href="css/main.css">
+  <link rel="stylesheet" href="css/auth.css">
+  <link rel="stylesheet" href="css/auctions.css">
+</head>
+<body>
+
+  <a class="visually-hidden" href="#main">Перейти к содержимому</a>
+
+  <!-- ============ Шапка (та же, что на главной и в каталоге) ============ -->
+  <header class="site-header">
+    <div class="container site-header__inner">
+      <a class="logo" href="index.html" aria-label="TechnoShop — на главную">
+        <span class="logo__mark" aria-hidden="true">⚡</span> TechnoShop
+      </a>
+
+      <nav class="main-nav" id="main-nav" aria-label="Основная навигация">
+        <a href="index.html">Главная</a>
+        <a href="catalog.html">Каталог</a>
+        <a href="auctions.html" class="is-active">Аукционы</a>
+        <a href="index.html#categories">Категории</a>
+        <a href="index.html#about">О магазине</a>
+      </nav>
+
+      <div class="search" role="search">
+        <form class="search__form" id="search-form" autocomplete="off">
+          <label class="visually-hidden" for="search-input">Поиск товаров</label>
+          <input class="search__input" id="search-input" type="search"
+                 placeholder="Поиск: ноутбук, телефон, наушники…"
+                 aria-autocomplete="list" aria-controls="search-dropdown">
+          <button class="search__btn" type="submit">Найти</button>
+        </form>
+        <div class="search__dropdown hidden" id="search-dropdown" role="listbox" aria-label="Подсказки поиска"></div>
+      </div>
+
+      <div class="header-actions">
+        <a class="btn btn--outline btn--sm cart-link" href="index.html#cart" id="cart-link">
+          🛒 Корзина <span class="cart-link__count" id="cart-count">0</span>
+        </a>
+
+        <a class="btn btn--accent btn--sm" href="login.html" data-auth-guest data-auth-open="login">Войти</a>
+
+        <div class="auth-user" data-auth-user>
+          <span class="auth-user__name" data-auth-username></span>
+          <button class="auth-user__logout" type="button" data-auth-logout>Выйти</button>
+        </div>
+
+        <button class="burger" id="burger" type="button"
+                aria-label="Открыть меню" aria-expanded="false" aria-controls="main-nav">☰</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <div class="container auctions-page">
+
+      <nav class="breadcrumbs" aria-label="Хлебные крошки">
+        <a href="index.html">Главная</a>
+        <span aria-hidden="true">/</span>
+        <span>Аукционы</span>
+      </nav>
+
+      <div class="auctions-hero">
+        <h1 class="auctions-hero__title">🔥 Аукционы: цена падает</h1>
+        <p class="auctions-hero__text">Цена на товар снижается через равные промежутки времени до установленного минимума.
+          Купите, когда цена устроит, пока этого не сделал кто-то другой.</p>
+      </div>
+
+      <!-- ============ Для гостей: приглашение войти или зарегистрироваться ============ -->
+      <section class="auctions-gate hidden" id="auctions-gate" aria-labelledby="gate-title">
+        <div class="auctions-gate__icon" aria-hidden="true">🔒</div>
+        <h2 class="auctions-gate__title" id="gate-title">Аукцион для зарегистрированных покупателей</h2>
+        <p class="text-muted">Зарегистрируйтесь или войдите в аккаунт, чтобы увидеть активные аукционы и участвовать в них.
+          Это займёт минуту.</p>
+        <div class="auctions-gate__actions">
+          <button class="btn btn--accent btn--lg" type="button" data-auth-open="register">Зарегистрироваться</button>
+          <button class="btn btn--outline btn--lg" type="button" data-auth-open="login">Войти</button>
+        </div>
+      </section>
+
+      <!-- ============ Для вошедших: сетка аукционов ============ -->
+      <section class="hidden" id="auctions-content" aria-live="polite">
+        <div class="auctions-toolbar">
+          <div class="text-muted" id="auctions-count"></div>
+        </div>
+
+        <div class="alert alert--danger hidden" id="auctions-error"></div>
+        <div class="spinner hidden" id="auctions-spinner" role="status" aria-label="Загрузка"></div>
+
+        <div class="auction-grid" id="auction-grid"></div>
+
+        <div class="auctions-empty hidden" id="auctions-empty">
+          <span class="auctions-empty__icon" aria-hidden="true">🔥</span>
+          <p>Сейчас нет активных аукционов.<br>Загляните позже или посмотрите обычный каталог.</p>
+          <a class="btn btn--outline" href="catalog.html">Перейти в каталог</a>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- ============ Подвал ============ -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="site-footer__grid">
+        <div>
+          <a class="logo" href="index.html"><span class="logo__mark" aria-hidden="true">⚡</span> TechnoShop</a>
+          <p>Учебный проект: магазин новой и б/у техники.</p>
+        </div>
+        <div>
+          <h4>Магазин</h4>
+          <ul>
+            <li><a href="catalog.html">Каталог</a></li>
+            <li><a href="auctions.html">Аукционы</a></li>
+            <li><a href="index.html#cart">Корзина</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4>Покупателям</h4>
+          <ul>
+            <li><a href="index.html#about">О магазине</a></li>
+            <li><a href="index.html#delivery">Доставка и оплата</a></li>
+            <li><a href="index.html#complaints">Жалобы на цену</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4>Контакты</h4>
+          <ul>
+            <li>admintechnoshop@gmail.com</li>
+            <li>Пн–Пт, 9:00–18:00</li>
+          </ul>
+        </div>
+      </div>
+      <div class="site-footer__bottom">© 2026 TechnoShop. Все права защищены.</div>
+    </div>
+  </footer>
+
+  <!-- app.js здесь не нужен: у страницы аукционов свой auctions.js -->
+  <script src="js/auth.js"></script>
+  <script src="js/auctions.js"></script>
+</body>
+</html>

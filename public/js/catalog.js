@@ -380,8 +380,9 @@
     if (isUsed && p.state) { extra.push('Состояние: ' + p.state); }
     if (p.year_of_issue) { extra.push(p.year_of_issue + ' г.'); }
 
-    const media = '<img class="card__img" src="' + escapeHtml(p.image || PLACEHOLDER) +
-      '" alt="' + escapeHtml(name) + '" loading="lazy">';
+    const href = 'product.html?id=' + encodeURIComponent(p.id);
+    const media = '<a href="' + href + '"><img class="card__img" src="' + escapeHtml(p.image || PLACEHOLDER) +
+      '" alt="' + escapeHtml(name) + '" loading="lazy"></a>';
 
     return '<article class="card' + (inStock ? '' : ' card--out') + '">' +
       '<div class="card__media">' + media +
@@ -389,7 +390,7 @@
       '</div>' +
       '<div class="card__body">' +
         '<div class="card__badges">' + badges + '</div>' +
-        '<h3 class="card__title">' + escapeHtml(name) + '</h3>' +
+        '<h3 class="card__title"><a href="' + href + '">' + escapeHtml(name) + '</a></h3>' +
         (meta.length ? '<p class="card__meta">' + escapeHtml(meta.join(' · ')) + '</p>' : '') +
         (extra.length ? '<p class="card__extra">' + escapeHtml(extra.join(' · ')) + '</p>' : '') +
         '<div class="card__price">' + formatPrice(p.price) +

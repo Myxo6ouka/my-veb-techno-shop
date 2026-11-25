@@ -5,12 +5,34 @@ const { computeDrop } = require('../utils/auctionMath');
 // аукцион уже должен быть загружен с блокировкой. Возвращает { changed, drop }.
 async function settleAuction(auction, t, now = new Date()) {
   const drop = computeDrop(auction, now);
-  if (drop.steps === 0) return { changed: false, drop };
+  if (drop.steps === 0 && !drop.atMin) return { changed: false, drop };
+
+  // Пока идёт 30-секундное ожидание, не выполняем лишние записи в БД.
+  if (drop.steps === 0 && drop.atMin && auction.min_price_reached_at) {
+    const elapsed = now.getTime() - new Date(auction.min_price_reached_at).getTime();
+    if (elapsed < 30_000) return { changed: false, drop };
+  }
 
   const newPrice = drop.price / 100;
   const product = await Product.findByPk(auction.product_id, { transaction: t, lock: t.LOCK.UPDATE });
 
-  await auction.update({ current_price: newPrice, last_drop_at: drop.lastDropAt }, { transaction: t });
+  const updates = { current_price: newPrice, last_drop_at: drop.lastDropAt };
+
+  // Как только цена впервые достигла минимума, запускаем отдельный 30-секундный отсчёт.
+  // Если минимум был достигнут ранее, по истечении 30 секунд закрываем аукцион.
+  if (drop.atMin) {
+    if (!auction.min_price_reached_at) {
+      updates.min_price_reached_at = now;
+    } else {
+      const elapsed = now.getTime() - new Date(auction.min_price_reached_at).getTime();
+      if (elapsed >= 30_000) {
+        updates.status = 'Завершён';
+        updates.finished_at = now;
+      }
+    }
+  }
+
+  await auction.update(updates, { transaction: t });
 
   if (product) {
     const oldPrice = Number(product.price);

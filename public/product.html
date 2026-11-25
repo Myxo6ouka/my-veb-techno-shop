@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Карточка товара TechnoShop: цена, аукцион, остаточный ресурс б/у техники.">
+  <title>Товар — TechnoShop</title>
+  <link rel="stylesheet" href="css/ui-kit.css">
+  <link rel="stylesheet" href="css/main.css">
+  <link rel="stylesheet" href="css/auth.css">
+  <link rel="stylesheet" href="css/product.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>⚡</text></svg>">
+</head>
+<body>
+
+  <a class="visually-hidden" href="#main">Перейти к содержимому</a>
+
+  <!-- ============ Шапка (та же, что на главной и в каталоге) ============ -->
+  <header class="site-header">
+    <div class="container site-header__inner">
+      <a class="logo" href="index.html" aria-label="TechnoShop — на главную">
+        <span class="logo__mark" aria-hidden="true">⚡</span> TechnoShop
+      </a>
+
+      <nav class="main-nav" id="main-nav" aria-label="Основная навигация">
+        <a href="index.html">Главная</a>
+        <a href="catalog.html" class="is-active">Каталог</a>
+        <a href="index.html#categories">Категории</a>
+        <a href="index.html#about">О магазине</a>
+      </nav>
+
+      <div class="search" role="search">
+        <form class="search__form" id="search-form" autocomplete="off">
+          <label class="visually-hidden" for="search-input">Поиск товаров</label>
+          <input class="search__input" id="search-input" type="search"
+                 placeholder="Поиск: ноутбук, телефон, наушники…"
+                 aria-autocomplete="list" aria-controls="search-dropdown">
+          <button class="search__btn" type="submit">Найти</button>
+        </form>
+        <div class="search__dropdown hidden" id="search-dropdown" role="listbox" aria-label="Подсказки поиска"></div>
+      </div>
+
+      <div class="header-actions">
+        <a class="btn btn--outline btn--sm cart-link" href="index.html#cart" id="cart-link">
+          🛒 Корзина <span class="cart-link__count" id="cart-count">0</span>
+        </a>
+
+        <a class="btn btn--accent btn--sm" href="login.html" data-auth-guest data-auth-open="login">Войти</a>
+
+        <div class="auth-user" data-auth-user>
+          <span class="auth-user__name" data-auth-username></span>
+          <button class="auth-user__logout" type="button" data-auth-logout>Выйти</button>
+        </div>
+
+        <button class="burger" id="burger" type="button"
+                aria-label="Открыть меню" aria-expanded="false" aria-controls="main-nav">☰</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <div class="container product-page">
+
+      <nav class="breadcrumbs" id="crumbs" aria-label="Хлебные крошки">
+        <a href="index.html">Главная</a>
+        <span aria-hidden="true">/</span>
+        <a href="catalog.html">Каталог</a>
+      </nav>
+
+      <div class="alert alert--danger hidden" id="product-error"></div>
+      <div class="spinner" id="product-spinner" role="status" aria-label="Загрузка"></div>
+
+      <!-- Сюда product.js выводит карточку -->
+      <div id="product-root"></div>
+    </div>
+  </main>
+
+  <!-- ============ Подвал ============ -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="site-footer__grid">
+        <div>
+          <a class="logo" href="index.html"><span class="logo__mark" aria-hidden="true">⚡</span> TechnoShop</a>
+          <p>Учебный проект: магазин новой и б/у техники.</p>
+        </div>
+        <div>
+          <h4>Магазин</h4>
+          <ul>
+            <li><a href="catalog.html">Каталог</a></li>
+            <li><a href="index.html#auctions">Аукционы</a></li>
+            <li><a href="index.html#cart">Корзина</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4>Покупателям</h4>
+          <ul>
+            <li><a href="index.html#about">О магазине</a></li>
+            <li><a href="index.html#delivery">Доставка и оплата</a></li>
+            <li><a href="index.html#complaints">Жалобы на цену</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4>Контакты</h4>
+          <ul>
+            <li>admintechnoshop@gmail.com</li>
+            <li>Пн–Пт, 9:00–18:00</li>
+          </ul>
+        </div>
+      </div>
+      <div class="site-footer__bottom">© 2026 TechnoShop. Все права защищены.</div>
+    </div>
+  </footer>
+
+  <div class="toast-box" id="toast-box" aria-live="polite"></div>
+
+  <!-- app.js здесь не нужен: у карточки свой product.js -->
+  <script src="js/auth.js"></script>
+  <script src="js/product.js"></script>
+</body>
+</html>

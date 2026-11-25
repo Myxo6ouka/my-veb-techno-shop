@@ -102,14 +102,15 @@
     if (p.Manufacturer && p.Manufacturer.name) { meta.push(p.Manufacturer.name); }
     if (p.Category && p.Category.name) { meta.push(p.Category.name); }
 
-    var media = '<img class="card__img" src="' + escapeHtml(p.image_url || p.image || PLACEHOLDER) +
-      '" alt="' + escapeHtml(name) + '" loading="lazy">';
+    var href = 'product.html?id=' + encodeURIComponent(p.id);
+    var media = '<a href="' + href + '"><img class="card__img" src="' + escapeHtml(p.image_url || p.image) +
+      '" alt="' + escapeHtml(name) + '" loading="lazy"></a>';
 
     return '<article class="card">' +
       '<div class="card__media">' + media + '</div>' +
       '<div class="card__body">' +
         '<div>' + badges + '</div>' +
-        '<h3 class="card__title">' + escapeHtml(name) + '</h3>' +
+        '<h3 class="card__title"><a href="' + href + '">' + escapeHtml(name) + '</a></h3>' +
         (meta.length ? '<p class="card__meta">' + escapeHtml(meta.join(' · ')) + '</p>' : '') +
         '<div class="card__price">' + formatPrice(p.price) + '</div>' +
         '<button class="btn btn--sm btn--block" type="button" data-add-to-cart="' + escapeHtml(p.id) + '"' +

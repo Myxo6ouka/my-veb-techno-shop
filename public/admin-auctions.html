@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Управление аукционами — TechnoShop</title>
+  <link rel="stylesheet" href="css/ui-kit.css">
+  <link rel="stylesheet" href="css/main.css">
+  <link rel="stylesheet" href="css/admin-auctions.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container admin-header">
+      <a class="logo" href="index.html"><span class="logo__mark">⚡</span> TechnoShop</a>
+      <nav class="admin-nav"><a href="catalog.html">Каталог</a><a class="is-active" href="admin-auctions.html">Управление аукционами</a></nav>
+      <a class="btn btn--outline btn--sm" href="index.html">На сайт</a>
+    </div>
+  </header>
+
+  <main class="container admin-page">
+    <div class="page-heading">
+      <div><p class="eyebrow">Панель администратора</p><h1>Аукционы и жалобы</h1><p class="muted">Создание и редактирование торгов, контроль обращений покупателей.</p></div>
+      <button class="btn" id="reload-btn" type="button">↻ Обновить данные</button>
+    </div>
+
+    <div id="page-message" class="notice hidden" role="status"></div>
+    <div id="access-error" class="notice notice--error hidden"></div>
+
+    <div class="tabs" role="tablist">
+      <button class="tab is-active" type="button" data-tab="auctions">Аукционы <span id="auction-count" class="tab-count">0</span></button>
+      <button class="tab" type="button" data-tab="complaints">Жалобы <span id="complaint-count" class="tab-count">0</span></button>
+    </div>
+
+    <section class="tab-panel is-active" id="panel-auctions">
+      <div class="section-head"><div><h2>Аукционы</h2><p class="muted">Создавайте новые торги и меняйте параметры активных аукционов.</p></div>
+        <select id="auction-filter" class="control control--filter" aria-label="Фильтр аукционов"><option value="all">Все статусы</option><option value="Активен">Активные</option><option value="Продан">Проданные</option><option value="Отменён">Отменённые</option></select>
+      </div>
+
+      <div class="admin-card create-card">
+        <div class="card-title"><div><span class="card-icon">＋</span><div><h3>Добавить аукцион</h3><p class="muted">Выберите товар и задайте правила снижения цены.</p></div></div><span class="tag tag--blue">Новый аукцион</span></div>
+        <form id="create-auction-form" class="form-grid">
+          <label class="field field--wide">Товар<select class="control" name="product_id" id="product-select" required><option value="">Загрузка товаров…</option></select></label>
+          <label class="field">Стартовая цена, Br<input class="control" type="number" name="start_price" id="start-price" min="0.01" step="0.01" placeholder="Цена товара, если пусто"></label>
+          <label class="field">Минимальная цена, Br<input class="control" type="number" name="min_price" min="0.01" step="0.01" required placeholder="Например, 100"></label>
+          <label class="field">Шаг снижения, Br<input class="control" type="number" name="price_step" min="0.01" step="0.01" required placeholder="Например, 5"></label>
+          <label class="field">Интервал снижения, минут<input class="control" type="number" name="interval_minutes" min="1" max="1440" value="10" required></label>
+          <div class="form-actions"><button class="btn" type="submit">Создать аукцион</button><span class="form-hint">Стартовая цена должна быть выше минимальной.</span></div>
+        </form>
+      </div>
+
+      <div class="table-card"><div class="table-heading"><h3>Список аукционов</h3><span class="muted" id="auction-total">Загрузка…</span></div>
+        <div class="table-wrap"><table><thead><tr><th>№</th><th>Товар</th><th>Стартовая</th><th>Текущая</th><th>Минимальная</th><th>Шаг / интервал</th><th>Статус</th><th>Действия</th></tr></thead><tbody id="auction-table"><tr><td colspan="8" class="empty-cell">Загрузка аукционов…</td></tr></tbody></table></div>
+      </div>
+    </section>
+
+    <section class="tab-panel" id="panel-complaints">
+      <div class="section-head"><div><h2>Жалобы на цену</h2><p class="muted">Просматривайте обращения и отклоняйте необоснованные жалобы.</p></div><span class="tag tag--orange">Требуют проверки</span></div>
+      <div class="table-card"><div class="table-heading"><h3>Поступившие жалобы</h3><span class="muted" id="complaint-total">Загрузка…</span></div>
+        <div class="table-wrap"><table><thead><tr><th>№</th><th>Товар</th><th>Цена товара</th><th>Рыночная цена</th><th>Пользователь</th><th>Дата</th><th>Действие</th></tr></thead><tbody id="complaint-table"><tr><td colspan="7" class="empty-cell">Загрузка жалоб…</td></tr></tbody></table></div>
+      </div>
+      <p class="footnote">При отклонении жалоба удаляется из списка необработанных обращений. Автоматический пересмотр цены выполняется сервером после достижения установленного количества жалоб.</p>
+    </section>
+  </main>
+
+  <dialog id="edit-dialog" class="edit-dialog">
+    <form id="edit-auction-form" method="dialog">
+      <div class="dialog-head"><div><p class="eyebrow">Аукцион №<span id="edit-auction-id"></span></p><h2>Изменить параметры</h2></div><button class="icon-close" type="button" id="close-dialog" aria-label="Закрыть">×</button></div>
+      <p class="muted" id="edit-product-name"></p>
+      <label class="field">Минимальная цена, Br<input class="control" type="number" name="min_price" min="0.01" step="0.01" required></label>
+      <label class="field">Шаг снижения, Br<input class="control" type="number" name="price_step" min="0.01" step="0.01" required></label>
+      <label class="field">Интервал снижения, минут<input class="control" type="number" name="interval_minutes" min="1" max="1440" required></label>
+      <p class="form-hint">Стартовая и текущая цена сохраняются. После сохранения таймер снижения начинается заново.</p>
+      <div class="dialog-actions"><button class="btn btn--outline" type="button" id="cancel-edit">Отмена</button><button class="btn" type="submit">Сохранить</button></div>
+    </form>
+  </dialog>
+  <script src="js/admin-auctions.js"></script>
+</body>
+</html>

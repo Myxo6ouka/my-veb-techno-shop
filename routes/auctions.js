@@ -12,6 +12,7 @@ const router = express.Router();
 const ACTIVE = 'Активен';
 const SOLD = 'Продан';
 const CANCELLED = 'Отменён';
+const FINISHED = 'Завершён';
 const MAX_CENTS = 9999999999; // предел DECIMAL(10,2)
 
 // ---------- Вспомогательные функции ----------
@@ -81,16 +82,21 @@ function auctionView(a, product, now = new Date()) {
     discount_percent: start > 0 ? Math.round(((start - (a.status === ACTIVE ? drop.price : toCents(a.current_price))) / start) * 1000) / 10 : 0,
     next_drop_at: next,
     next_drop_in_seconds: next ? Math.max(0, Math.ceil((next.getTime() - now.getTime()) / 1000)) : null,
-    at_min_price: a.status === ACTIVE ? drop.atMin : null
+    at_min_price: a.status === ACTIVE ? drop.atMin : null,
+    min_price_reached_at: a.min_price_reached_at || null,
+    close_at: a.min_price_reached_at ? new Date(new Date(a.min_price_reached_at).getTime() + 30_000) : null,
+    close_in_seconds: a.status === ACTIVE && a.min_price_reached_at
+      ? Math.max(0, Math.ceil((new Date(a.min_price_reached_at).getTime() + 30_000 - now.getTime()) / 1000))
+      : null
   };
 }
 
 // ---------- GET /api/auctions ----------
-// ?status=Активен (по умолчанию) | Продан | Отменён | all
+// ?status=Активен (по умолчанию) | Продан | Отменён | Завершён | all
 router.get('/', async (req, res) => {
   try {
     const q = typeof req.query.status === 'string' ? req.query.status.trim() : ACTIVE;
-    const where = q === 'all' ? {} : { status: [ACTIVE, SOLD, CANCELLED].includes(q) ? q : ACTIVE };
+    const where = q === 'all' ? {} : { status: [ACTIVE, SOLD, CANCELLED, FINISHED].includes(q) ? q : ACTIVE };
 
     const list = await Auction.findAll({ where, order: [['id', 'DESC']], limit: 100 });
     const ids = [...new Set(list.map((a) => a.product_id))];

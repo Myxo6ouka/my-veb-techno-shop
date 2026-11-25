@@ -1,0 +1,419 @@
+/* ==========================================================
+   TechnoShop | страница карточки товара
+   Использует токены из ui-kit.css. Подключать ПОСЛЕ ui-kit.css и main.css
+   ========================================================== */
+
+.product-page {
+  padding-top: var(--space-4);
+  padding-bottom: var(--space-7);
+  flex: 1;
+}
+
+/* ---------- Хлебные крошки ---------- */
+.breadcrumbs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-bottom: var(--space-4);
+  font-size: var(--fs-sm);
+  color: var(--color-text-muted);
+}
+
+/* ---------- Верх карточки: фото + покупка ---------- */
+.product {
+  display: grid;
+  grid-template-columns: minmax(0, 420px) minmax(0, 1fr);
+  gap: var(--space-5);
+  align-items: start;
+}
+
+.product__gallery {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: 1 / 1;
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+}
+
+.product__img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.product__info {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.product__badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.product__title {
+  margin: 0;
+  font-size: var(--fs-xl);
+}
+
+.product__meta {
+  margin: 0;
+  color: var(--color-text-muted);
+}
+
+.product__price {
+  font-size: 2rem;
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+.product__market {
+  margin-top: var(--space-1);
+  font-size: var(--fs-sm);
+  color: var(--color-text-muted);
+}
+
+.product__stock {
+  margin: 0;
+  font-weight: 600;
+}
+
+.product__stock.is-ok { color: var(--color-success); }
+.product__stock.is-out { color: var(--color-danger); }
+
+.product__buy {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+/* ---------- Панели ---------- */
+.panel {
+  background: var(--color-surface);
+  border: 1px solid #e2e8f0;
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  padding: var(--space-5);
+}
+
+.panel__title {
+  margin: 0 0 var(--space-3);
+  font-size: var(--fs-lg);
+}
+
+.product-sections {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-5);
+  margin-top: var(--space-5);
+  align-items: start;
+}
+
+.product-sections .panel--wide {
+  grid-column: 1 / -1;
+}
+
+.product-description {
+  margin: 0 0 var(--space-4);
+  white-space: pre-wrap;
+}
+
+/* Пары «название — значение» */
+.kv {
+  display: grid;
+  grid-template-columns: minmax(120px, 200px) 1fr;
+  gap: var(--space-2) var(--space-4);
+  margin: 0;
+  font-size: var(--fs-sm);
+}
+
+.kv dt { color: var(--color-text-muted); }
+.kv dd { margin: 0; font-weight: 600; }
+
+/* ---------- Аукцион ---------- */
+.auction {
+  background: linear-gradient(135deg, #ecfeff, #eef2ff);
+  border-color: #a5f3fc;
+}
+
+.auction__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-bottom: var(--space-2);
+}
+
+.auction__title {
+  margin: 0;
+  font-size: var(--fs-lg);
+}
+
+.auction__sale {
+  padding: 2px 10px;
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  color: #fff;
+  background: var(--color-primary);
+  border-radius: 999px;
+}
+
+.auction__price-row {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+.auction__price {
+  font-size: 2.25rem;
+  font-weight: 800;
+  line-height: 1.1;
+  color: var(--color-primary);
+}
+
+.auction__price.is-dropped {
+  animation: price-flash 1.2s ease;
+}
+
+.auction__old {
+  color: var(--color-text-muted);
+  text-decoration: line-through;
+}
+
+.progress {
+  height: 8px;
+  margin: var(--space-3) 0 var(--space-1);
+  background: #e2e8f0;
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.progress__fill {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, #22d3ee, #6366f1);
+  border-radius: 6px;
+  transition: width 0.6s ease;
+}
+
+.auction__hint {
+  margin: 0;
+  font-size: var(--fs-sm);
+  color: var(--color-text-muted);
+}
+
+.auction__next {
+  margin: var(--space-4) 0 var(--space-1);
+  font-size: var(--fs-sm);
+  color: var(--color-text-muted);
+}
+
+.auction__timer {
+  margin-bottom: var(--space-4);
+  font-size: 1.75rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.auction__min {
+  margin: var(--space-4) 0;
+  font-weight: 600;
+  color: var(--color-success);
+}
+
+@keyframes price-flash {
+  0%   { color: var(--color-danger); transform: scale(1.06); }
+  100% { color: var(--color-primary); transform: scale(1); }
+}
+
+/* ---------- Ресурс б/у ---------- */
+.verdict {
+  display: inline-block;
+  margin-bottom: var(--space-4);
+  padding: 4px 14px;
+  font-weight: 700;
+  border-radius: 999px;
+}
+
+.verdict--ok   { background: var(--color-success-soft); color: #166534; }
+.verdict--warn { background: var(--color-warning-soft); color: #92400e; }
+.verdict--bad  { background: var(--color-danger-soft);  color: #991b1b; }
+
+.resource__big {
+  margin: 0 0 var(--space-4);
+  font-size: var(--fs-xl);
+  font-weight: 800;
+}
+
+.meter-row { margin-bottom: var(--space-4); }
+
+.meter-row__label {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: var(--space-1);
+  font-size: var(--fs-sm);
+}
+
+.meter {
+  height: 8px;
+  background: #e2e8f0;
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.meter__fill {
+  display: block;
+  height: 100%;
+  border-radius: 6px;
+}
+
+.meter__fill--ok   { background: var(--color-success); }
+.meter__fill--warn { background: #f59e0b; }
+.meter__fill--bad  { background: var(--color-danger); }
+
+/* ---------- Жалоба ---------- */
+.complaint__text {
+  margin: 0 0 var(--space-4);
+}
+
+.complaint__result {
+  margin-top: var(--space-4);
+}
+
+.complaint__result .alert { margin-bottom: 0; }
+
+/* ---------- Количество ---------- */
+.qty {
+  display: inline-flex;
+  align-items: center;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.qty__btn {
+  width: 36px;
+  height: 40px;
+  font: inherit;
+  font-size: 1.2rem;
+  background: var(--color-bg);
+  border: 0;
+  cursor: pointer;
+}
+
+.qty__btn:hover { background: #e2e8f0; }
+.qty__btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+.qty__value {
+  min-width: 40px;
+  text-align: center;
+  font-weight: 700;
+}
+
+/* ---------- Модальное окно покупки ---------- */
+.pmodal {
+  position: fixed;
+  inset: 0;
+  z-index: 150;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: var(--space-6) var(--space-3);
+  background: rgba(15, 23, 42, 0.55);
+  overflow: auto;
+}
+
+.pmodal__dialog {
+  position: relative;
+  width: 100%;
+  max-width: 440px;
+  padding: var(--space-5);
+  background: var(--color-surface);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-md);
+}
+
+.pmodal__close {
+  position: absolute;
+  top: 8px;
+  right: 12px;
+  font-size: 1.75rem;
+  line-height: 1;
+  color: var(--color-text-muted);
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.pmodal__title { margin-right: var(--space-5); }
+
+body.pmodal-open { overflow: hidden; }
+
+.choice {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-bottom: var(--space-2);
+  padding: 10px 12px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+
+.choice.is-active {
+  background: var(--color-primary-soft);
+  border-color: var(--color-primary);
+}
+
+.pickup-code {
+  padding: 2px 10px;
+  font-size: var(--fs-lg);
+  background: var(--color-bg);
+  border-radius: var(--radius);
+}
+
+/* ---------- Уведомления ---------- */
+.toast-box {
+  position: fixed;
+  right: var(--space-4);
+  bottom: var(--space-4);
+  z-index: 200;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.toast {
+  max-width: 360px;
+  padding: 12px 16px;
+  color: #fff;
+  background: var(--color-dark);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-md);
+}
+
+.toast--ok  { background: #15803d; }
+.toast--err { background: var(--color-danger); }
+
+/* ---------- Адаптив ---------- */
+@media (max-width: 860px) {
+  .product,
+  .product-sections {
+    grid-template-columns: 1fr;
+  }
+
+  .product__gallery {
+    max-width: 420px;
+  }
+
+  .kv { grid-template-columns: 140px 1fr; }
+}
