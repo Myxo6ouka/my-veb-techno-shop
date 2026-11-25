@@ -114,12 +114,60 @@
     if (!btn || !window.confirm('Отклонить жалобу №' + btn.dataset.deleteComplaint + '?')) return;
     request('DELETE', '/api/admin/complaints/' + btn.dataset.deleteComplaint).then(function () { showMessage('Жалоба отклонена.'); return loadComplaints(); }).catch(function (err) { showMessage(err.message, true); });
   });
-  document.querySelectorAll('[data-tab]').forEach(function (btn) {
-    btn.addEventListener('click', function () {
-      document.querySelectorAll('[data-tab]').forEach(function (b) { b.classList.toggle('is-active', b === btn); });
-      document.querySelectorAll('.tab-panel').forEach(function (p) { p.classList.toggle('is-active', p.id === 'panel-' + btn.dataset.tab); });
+  
+  // Переключение вкладок «Аукционы» и «Жалобы»
+  var tabs = Array.from(document.querySelectorAll('[data-tab]'));
+
+  function activateTab(activeTab) {
+    tabs.forEach(function (tab) {
+      var isActive = tab === activeTab;
+
+      // Изменяем внешний вид вкладки
+      tab.classList.toggle('is-active', isActive);
+
+      // Обновляем ARIA
+      tab.setAttribute('aria-selected', String(isActive));
+      tab.setAttribute('tabindex', isActive ? '0' : '-1');
+
+      // Показываем нужную секцию
+      var panel = $('panel-' + tab.dataset.tab);
+
+      if (panel) {
+        panel.classList.toggle('is-active', isActive);
+      }
+    });
+  }
+
+  // Переключение нажатием мыши
+  tabs.forEach(function (tab) {
+    tab.addEventListener('click', function () {
+      activateTab(tab);
+    });
+
+    // Переключение клавишами клавиатуры
+    tab.addEventListener('keydown', function (e) {
+      var index = tabs.indexOf(tab);
+      var nextIndex = index;
+
+      if (e.key === 'ArrowRight') {
+        nextIndex = (index + 1) % tabs.length;
+      } else if (e.key === 'ArrowLeft') {
+        nextIndex = (index - 1 + tabs.length) % tabs.length;
+      } else if (e.key === 'Home') {
+        nextIndex = 0;
+      } else if (e.key === 'End') {
+        nextIndex = tabs.length - 1;
+      } else {
+        return;
+      }
+
+      e.preventDefault();
+
+      tabs[nextIndex].focus();
+      activateTab(tabs[nextIndex]);
     });
   });
+
   $('auction-filter').addEventListener('change', function () { loadAuctions().catch(function (err) { showMessage(err.message, true); }); });
   $('reload-btn').addEventListener('click', refresh);
   if (checkAccess()) refresh();

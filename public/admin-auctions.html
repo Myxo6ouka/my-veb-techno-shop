@@ -26,12 +26,18 @@
     <div id="page-message" class="notice hidden" role="status"></div>
     <div id="access-error" class="notice notice--error hidden"></div>
 
-    <div class="tabs" role="tablist">
-      <button class="tab is-active" type="button" data-tab="auctions">Аукционы <span id="auction-count" class="tab-count">0</span></button>
-      <button class="tab" type="button" data-tab="complaints">Жалобы <span id="complaint-count" class="tab-count">0</span></button>
+    <div class="tabs" role="tablist" aria-label="Разделы управления">
+      <button class="tab is-active" id="auctions-tab" type="button" role="tab" aria-selected="true" aria-controls="panel-auctions" tabindex="0" data-tab="auctions">
+        Аукционы
+        <span id="auction-count" class="tab-count">0</span>
+      </button>
+      <button class="tab" id="complaints-tab" type="button" role="tab" aria-selected="false" aria-controls="panel-complaints" tabindex="-1" data-tab="complaints">
+        Жалобы
+        <span id="complaint-count" class="tab-count">0</span>
+      </button>
     </div>
 
-    <section class="tab-panel is-active" id="panel-auctions">
+    <section class="tab-panel is-active" id="panel-auctions" role="tabpanel" aria-labelledby="auctions-tab" tabindex="0">
       <div class="section-head"><div><h2>Аукционы</h2><p class="muted">Создавайте новые торги и меняйте параметры активных аукционов.</p></div>
         <select id="auction-filter" class="control control--filter" aria-label="Фильтр аукционов"><option value="all">Все статусы</option><option value="Активен">Активные</option><option value="Продан">Проданные</option><option value="Отменён">Отменённые</option></select>
       </div>
@@ -53,7 +59,7 @@
       </div>
     </section>
 
-    <section class="tab-panel" id="panel-complaints">
+    <section class="tab-panel" id="panel-complaints" role="tabpanel" aria-labelledby="complaints-tab" tabindex="0">
       <div class="section-head"><div><h2>Жалобы на цену</h2><p class="muted">Просматривайте обращения и отклоняйте необоснованные жалобы.</p></div><span class="tag tag--orange">Требуют проверки</span></div>
       <div class="table-card"><div class="table-heading"><h3>Поступившие жалобы</h3><span class="muted" id="complaint-total">Загрузка…</span></div>
         <div class="table-wrap"><table><thead><tr><th>№</th><th>Товар</th><th>Цена товара</th><th>Рыночная цена</th><th>Пользователь</th><th>Дата</th><th>Действие</th></tr></thead><tbody id="complaint-table"><tr><td colspan="7" class="empty-cell">Загрузка жалоб…</td></tr></tbody></table></div>
