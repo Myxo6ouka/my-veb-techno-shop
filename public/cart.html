@@ -9,21 +9,21 @@
   <link rel="stylesheet" href="css/main.css">
   <link rel="stylesheet" href="css/auth.css">
   <link rel="stylesheet" href="css/cart.css">
-</head>
+  <link rel="stylesheet" href="https://cdn-uicons.flaticon.com/2.6.0/uicons-regular-straight/css/uicons-regular-straight.css"></head>
 <body>
   <header class="site-header">
     <div class="container site-header__inner">
-      <a class="logo" href="index.html"><span class="logo__mark">⚡</span> TechnoShop</a>
+      <a class="logo" href="index.html"><span class="logo__mark"><i class="fi fi-rs-bolt" aria-hidden="true"></i></span> TechnoShop</a>
       <nav class="main-nav" id="main-nav" aria-label="Основная навигация">
         <a href="index.html">Главная</a>
         <a href="catalog.html">Каталог</a>
         <a href="auctions.html">Аукционы</a>
       </nav>
       <div class="header-actions">
-        <a class="btn btn--outline btn--sm cart-link is-active" href="cart.html">🛒 Корзина <span class="cart-link__count" id="cart-count">0</span></a>
+        <a class="btn btn--outline btn--sm cart-link is-active" href="cart.html"><i class="fi fi-rs-shopping-cart"></i> Корзина <span class="cart-link__count" id="cart-count">0</span></a>
         <a class="btn btn--accent btn--sm" href="login.html?next=cart.html" data-auth-guest data-auth-open="login">Войти</a>
         <div class="auth-user" data-auth-user><span class="auth-user__name" data-auth-username></span><button class="auth-user__logout" type="button" data-auth-logout>Выйти</button></div>
-        <button class="burger" id="burger" type="button" aria-label="Открыть меню" aria-expanded="false" aria-controls="main-nav">☰</button>
+        <button class="burger" id="burger" type="button" aria-label="Открыть меню" aria-expanded="false" aria-controls="main-nav"><i class="fi fi-rs-menu-burger" aria-hidden="true"></i></button>
       </div>
     </div>
   </header>
@@ -34,8 +34,8 @@
 
     <div id="cart-message" class="cart-message hidden" role="status" aria-live="polite"></div>
     <div id="cart-loading" class="cart-loading">Загружаем корзину…</div>
-    <div id="cart-auth" class="cart-empty hidden"><div class="cart-empty__icon">🔐</div><h2>Войдите в аккаунт</h2><p>Корзина сохраняется на сервере и привязана к вашей учётной записи.</p><a class="btn" href="login.html?next=cart.html" data-auth-open="login">Войти</a></div>
-    <div id="cart-empty" class="cart-empty hidden"><div class="cart-empty__icon">🛒</div><h2>Корзина пока пуста</h2><p>Добавьте товары из каталога, и они появятся здесь.</p><a class="btn" href="catalog.html">Перейти в каталог</a></div>
+    <div id="cart-auth" class="cart-empty hidden"><div class="cart-empty__icon"><i class="fi fi-rs-lock" aria-hidden="true"></i></div><h2>Войдите в аккаунт</h2><p>Корзина сохраняется на сервере и привязана к вашей учётной записи.</p><a class="btn" href="login.html?next=cart.html" data-auth-open="login">Войти</a></div>
+    <div id="cart-empty" class="cart-empty hidden"><div class="cart-empty__icon"><i class="fi fi-rs-shopping-cart"></i></div><h2>Корзина пока пуста</h2><p>Добавьте товары из каталога, и они появятся здесь.</p><a class="btn" href="catalog.html">Перейти в каталог</a></div>
 
     <div class="cart-layout hidden" id="cart-content">
       <section class="cart-items-section" aria-labelledby="cart-items-title">
@@ -59,7 +59,8 @@
     </div>
   </main>
 
-  <footer class="site-footer"><div class="container"><p>© TechnoShop</p></div></footer>
+  <footer class="site-footer"><div class="container"><p>© TechnoShop</p></div><p class="icons-credit" style="text-align:center;font-size:12px"><a href="https://www.flaticon.com/uicons">Uicons by Flaticon</a></p>
+</footer>
   <script src="js/auth.js"></script>
   <script src="js/cart.js"></script>
 </body>

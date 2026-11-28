@@ -10,6 +10,7 @@
   <link rel="stylesheet" href="css/main.css">
   <link rel="stylesheet" href="css/auth.css">
   <link rel="stylesheet" href="css/auctions.css">
+  <link rel='stylesheet' href='https://cdn-uicons.flaticon.com/4.0.0/uicons-regular-straight/css/uicons-regular-straight.css'>
 </head>
 <body>
 
@@ -19,7 +20,7 @@
   <header class="site-header">
     <div class="container site-header__inner">
       <a class="logo" href="index.html" aria-label="TechnoShop — на главную">
-        <span class="logo__mark" aria-hidden="true">⚡</span> TechnoShop
+        <span class="logo__mark" aria-hidden="true"><i class="fi fi-rs-bolt" aria-hidden="true"></i></span> TechnoShop
       </a>
 
       <nav class="main-nav" id="main-nav" aria-label="Основная навигация">
@@ -43,7 +44,7 @@
 
       <div class="header-actions">
         <a class="btn btn--outline btn--sm cart-link" href="cart.html" id="cart-link">
-          🛒 Корзина <span class="cart-link__count" id="cart-count">0</span>
+          <i class="fi fi-rs-shopping-cart" aria-hidden="true"></i> Корзина <span class="cart-link__count" id="cart-count">0</span>
         </a>
 
         <a class="btn btn--accent btn--sm" href="login.html" data-auth-guest data-auth-open="login">Войти</a>
@@ -54,7 +55,7 @@
         </div>
 
         <button class="burger" id="burger" type="button"
-                aria-label="Открыть меню" aria-expanded="false" aria-controls="main-nav">☰</button>
+                aria-label="Открыть меню" aria-expanded="false" aria-controls="main-nav"><i class="fi fi-rs-menu-burger" aria-hidden="true"></i></button>
       </div>
     </div>
   </header>
@@ -69,14 +70,14 @@
       </nav>
 
       <div class="auctions-hero">
-        <h1 class="auctions-hero__title">🔥 Аукционы: цена падает</h1>
+        <h1 class="auctions-hero__title"><i class="fi fi-rs-flame" aria-hidden="true"></i> Аукционы: цена падает</h1>
         <p class="auctions-hero__text">Цена на товар снижается через равные промежутки времени до установленного минимума.
           Купите, когда цена устроит, пока этого не сделал кто-то другой.</p>
       </div>
 
       <!-- ============ Для гостей: приглашение войти или зарегистрироваться ============ -->
       <section class="auctions-gate hidden" id="auctions-gate" aria-labelledby="gate-title">
-        <div class="auctions-gate__icon" aria-hidden="true">🔒</div>
+        <div class="auctions-gate__icon" aria-hidden="true"><i class="fi fi-rs-lock" aria-hidden="true"></i></div>
         <h2 class="auctions-gate__title" id="gate-title">Аукцион для зарегистрированных покупателей</h2>
         <p class="text-muted">Зарегистрируйтесь или войдите в аккаунт, чтобы увидеть активные аукционы и участвовать в них.
           Это займёт минуту.</p>
@@ -98,7 +99,7 @@
         <div class="auction-grid" id="auction-grid"></div>
 
         <div class="auctions-empty hidden" id="auctions-empty">
-          <span class="auctions-empty__icon" aria-hidden="true">🔥</span>
+          <span class="auctions-empty__icon" aria-hidden="true"><i class="fi fi-rs-flame" aria-hidden="true"></i></span>
           <p>Сейчас нет активных аукционов.<br>Загляните позже или посмотрите обычный каталог.</p>
           <a class="btn btn--outline" href="catalog.html">Перейти в каталог</a>
         </div>
@@ -112,7 +113,7 @@
     <div class="container">
       <div class="site-footer__grid">
         <div>
-          <a class="logo" href="index.html"><span class="logo__mark" aria-hidden="true">⚡</span> TechnoShop</a>
+          <a class="logo" href="index.html"><span class="logo__mark" aria-hidden="true"><i class="fi fi-rs-bolt" aria-hidden="true"></i></span> TechnoShop</a>
           <p>Учебный проект: магазин новой и б/у техники.</p>
         </div>
         <div>
@@ -141,7 +142,8 @@
       </div>
       <div class="site-footer__bottom">© 2026 TechnoShop. Все права защищены.</div>
     </div>
-  </footer>
+  <p class="icons-credit" style="text-align:center;font-size:12px"><a href="https://www.flaticon.com/uicons">Uicons by Flaticon</a></p>
+</footer>
 
   <!-- app.js здесь не нужен: у страницы аукционов свой auctions.js -->
   <script src="js/auth.js"></script>

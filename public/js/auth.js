@@ -139,7 +139,7 @@
         '<label for="' + id + '">' + label + '</label>' +
         (pass
           ? '<div class="auth-password">' + input +
-            '<button type="button" class="auth-password__toggle" aria-label="Показать пароль">👁</button></div>'
+            '<button type="button" class="auth-password__toggle" aria-label="Показать пароль"><i class="fi fi-rs-eye"></i></button></div>'
           : input) +
         '<span class="auth-field__error"></span>' +
       '</div>';
@@ -258,7 +258,7 @@
         var input = btn.parentNode.querySelector('input');
         var show = input.type === 'password';
         input.type = show ? 'text' : 'password';
-        btn.textContent = show ? '🙈' : '👁';
+        btn.textContent = show ? '<i class="fi fi-rr-eye-crossed"></i>' : '<i class="fi fi-rs-eye"></i>';
       });
     });
 

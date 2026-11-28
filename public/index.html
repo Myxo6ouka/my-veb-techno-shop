@@ -9,6 +9,7 @@
   <link rel="stylesheet" href="css/main.css">
   <link rel="stylesheet" href="css/auth.css">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>⚡</text></svg>">
+  <link rel="stylesheet" href="https://cdn-uicons.flaticon.com/2.6.0/uicons-regular-straight/css/uicons-regular-straight.css">
 </head>
 <body>
 
@@ -18,7 +19,7 @@
   <header class="site-header">
     <div class="container site-header__inner">
       <a class="logo" href="index.html" aria-label="TechnoShop — на главную">
-        <span class="logo__mark" aria-hidden="true">⚡</span> TechnoShop
+        <span class="logo__mark" aria-hidden="true"><i class="fi fi-rs-bolt" aria-hidden="true"></i></span> TechnoShop
       </a>
 
       <nav class="main-nav" id="main-nav" aria-label="Основная навигация">
@@ -41,7 +42,7 @@
 
       <div class="header-actions">
         <a class="btn btn--outline btn--sm cart-link" href="cart.html" id="cart-link">
-            🛒 Корзина <span class="cart-link__count" id="cart-count">0</span>
+            <i class="fi fi-rs-shopping-cart"></i> Корзина <span class="cart-link__count" id="cart-count">0</span>
           </a>
 
           <!-- Блок для гостя (атрибут data-auth-open="login" откроет модальное окно, 
@@ -55,7 +56,7 @@
           </div>
 
           <button class="burger" id="burger" type="button"
-                  aria-label="Открыть меню" aria-expanded="false" aria-controls="main-nav">☰</button>
+                  aria-label="Открыть меню" aria-expanded="false" aria-controls="main-nav"><i class="fi fi-rs-menu-burger" aria-hidden="true"></i></button>
       </div>
     </div>
   </header>
@@ -126,9 +127,9 @@
       <div class="container">
         <h2 class="section__title">Почему мы</h2>
         <div class="features">
-          <div class="feature"><div class="feature__icon">🔍</div><h3>Оценка состояния</h3><p class="text-muted">Для б/у техники считаем остаточный ресурс.</p></div>
-          <div class="feature"><div class="feature__icon">📉</div><h3>Аукцион цены</h3><p class="text-muted">Цена падает по шагам — успейте купить выгодно.</p></div>
-          <div class="feature"><div class="feature__icon">🚚</div><h3>Доставка</h3><p class="text-muted">Самовывоз или курьер, оплата картой или наличными.</p></div>
+          <div class="feature"><div class="feature__icon"><i class="fi fi-rs-search" aria-hidden="true"></i></div><h3>Оценка состояния</h3><p class="text-muted">Для б/у техники считаем остаточный ресурс.</p></div>
+          <div class="feature"><div class="feature__icon"><i class="fi fi-rs-chart-line-down" aria-hidden="true"></i></div><h3>Аукцион цены</h3><p class="text-muted">Цена падает по шагам — успейте купить выгодно.</p></div>
+          <div class="feature"><div class="feature__icon"><i class="fi fi-rs-truck-side" aria-hidden="true"></i></div><h3>Доставка</h3><p class="text-muted">Самовывоз или курьер, оплата картой или наличными.</p></div>
         </div>
       </div>
     </section>
@@ -140,7 +141,7 @@
     <div class="container">
       <div class="site-footer__grid">
         <div>
-          <a class="logo" href="index.html"><span class="logo__mark" aria-hidden="true">⚡</span> TechnoShop</a>
+          <a class="logo" href="index.html"><span class="logo__mark" aria-hidden="true"><i class="fi fi-rs-bolt" aria-hidden="true"></i></span> TechnoShop</a>
           <p>Учебный проект: магазин новой и б/у техники.</p>
         </div>
         <div>
@@ -169,7 +170,8 @@
       </div>
       <div class="site-footer__bottom">© 2026 TechnoShop. Все права защищены.</div>
     </div>
-  </footer>
+  <p class="icons-credit" style="text-align:center;font-size:12px"><a href="https://www.flaticon.com/uicons">Uicons by Flaticon</a></p>
+</footer>
 
   <script src="js/app.js"></script>
   <script src="js/auth.js"></script>

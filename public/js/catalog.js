@@ -402,7 +402,7 @@
   }
 
   function emptyHtml() {
-    return '<div class="catalog-empty"><span class="catalog-empty__icon" aria-hidden="true">🔍</span>' +
+    return '<div class="catalog-empty"><span class="catalog-empty__icon" aria-hidden="true"><i class="fi fi-rs-search" aria-hidden="true"></i></span>' +
       '<p>По вашему запросу ничего не найдено.<br>Попробуйте изменить или сбросить фильтры.</p>' +
       '<button class="btn btn--outline" type="button" data-chip="all">Сбросить фильтры</button></div>';
   }

@@ -98,7 +98,7 @@ function renderNav() {
   let h = `<button class="${v === 'auctions' ? 'on' : ''}" onclick="show('auctions')">🔥 Аукцион</button>`;
   if (token) h += `<button class="${v === 'orders' ? 'on' : ''}" onclick="show('orders')">📦 Заказы</button>`;
   if (me && me.role === 'admin') h += `<button class="${v === 'admin' ? 'on' : ''}" onclick="show('admin')">⚙️ Управление</button>`;
-  h += `<button class="${v === 'cart' ? 'on' : ''}" onclick="show('cart')">🛒 Корзина${S.cartCount ? `<span class="badge-n">${S.cartCount}</span>` : ''}</button>`;
+  h += `<button class="${v === 'cart' ? 'on' : ''}" onclick="show('cart')"><i class="fi fi-rs-shopping-cart"></i> Корзина${S.cartCount ? `<span class="badge-n">${S.cartCount}</span>` : ''}</button>`;
   h += token ? `<span class="me">${esc(me ? me.email : '')}</span><button onclick="logout(true)">Выйти</button>` : `<button onclick="openAuth('login')">👤 Войти</button>`;
   $('nav').innerHTML = h;
 }
@@ -355,7 +355,7 @@ async function sendComplaint(id) {
 // ============================================================
 async function renderCart() {
   if (!token) {
-    $('view').innerHTML = `<div class="empty"><div class="big">🛒</div><h2>Корзина доступна после входа</h2><button class="btn" onclick="openAuth('login')">Войти</button></div>`;
+    $('view').innerHTML = `<div class="empty"><div class="big"><i class="fi fi-rs-shopping-cart"></i><i class="fi fi-rs-shopping-cart"></i></div><h2>Корзина доступна после входа</h2><button class="btn" onclick="openAuth('login')">Войти</button></div>`;
     return;
   }
   const r = await api('GET', '/api/cart');
@@ -364,7 +364,7 @@ async function renderCart() {
   const c = r.data;
   S.cartCount = c.items_count; renderNav();
   if (!c.items.length) {
-    $('view').innerHTML = `<div class="empty"><div class="big">🛒</div><h2>Корзина пуста</h2><p>Добавьте товары из каталога</p><button class="btn" onclick="goHome()">Перейти в каталог</button></div>`;
+    $('view').innerHTML = `<div class="empty"><div class="big"><i class="fi fi-rs-shopping-cart"></i></div><h2>Корзина пуста</h2><p>Добавьте товары из каталога</p><button class="btn" onclick="goHome()">Перейти в каталог</button></div>`;
     return;
   }
   const canBuy = c.items.every((i) => i.available);

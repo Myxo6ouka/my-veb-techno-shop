@@ -216,7 +216,7 @@
     let badges = used
       ? '<span class="badge badge--warning">Б/у</span>'
       : '<span class="badge badge--success">Новый</span>';
-    if (S.auction) { badges += '<span class="badge">🔥 Аукцион</span>'; }
+    if (S.auction) { badges += '<span class="badge"><i class="fi fi-rs-flame" aria-hidden="true"></i> Аукцион</span>'; }
     if (!inStock) { badges += '<span class="badge badge--danger">Нет в наличии</span>'; }
 
     const meta = [];
@@ -306,7 +306,7 @@
     box.innerHTML =
       '<section class="panel auction" aria-label="Аукцион с падающей ценой">' +
         '<div class="auction__head">' +
-          '<h2 class="auction__title">🔥 Аукцион №' + escapeHtml(a.id) + '</h2>' +
+          '<h2 class="auction__title"><i class="fi fi-rs-flame" aria-hidden="true"></i> Аукцион №' + escapeHtml(a.id) + '</h2>' +
           '<span class="auction__sale">−' + escapeHtml(a.discount_percent) + '%</span>' +
         '</div>' +
         '<div class="auction__price-row">' +
@@ -383,7 +383,7 @@
       '<p class="complaint__text">' + escapeHtml(info) + ' Если на цену пожалуются ' + CONFIG.complaintThreshold +
         ' покупателя, она будет автоматически снижена (но не ниже рыночной).</p>' +
       '<button class="btn btn--outline" type="button" data-act="complaint"' + (canComplain ? '' : ' disabled') + '>' +
-        (canComplain ? '⚑ Пожаловаться на цену' : 'Цена не выше рыночной') + '</button>' +
+        (canComplain ? '<i class="fi fi-rs-flag" aria-hidden="true"></i> Пожаловаться на цену' : 'Цена не выше рыночной') + '</button>' +
       '<div class="complaint__result" id="complaint-result" aria-live="polite"></div>' +
       '</section>';
   }
@@ -528,7 +528,7 @@
     const o = r.data.order || {};
     S.reloadOnClose = true;
     $('pmodal-body').innerHTML =
-      '<h2 class="pmodal__title">🎉 Товар ваш!</h2>' +
+      '<h2 class="pmodal__title"><i class="fi fi-rs-check" aria-hidden="true"></i> Товар ваш!</h2>' +
       '<p>Заказ №' + escapeHtml(o.id) + ' на сумму <strong>' + formatPrice(o.total_amount) + '</strong> оформлен.</p>' +
       '<p>Статус оплаты: ' + escapeHtml(o.payment_status) + '.</p>' +
       (o.pickup_code ? '<p>Код получения: <strong class="pickup-code">' + escapeHtml(o.pickup_code) + '</strong></p>' : '') +
