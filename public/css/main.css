@@ -501,3 +501,37 @@ main {
   stroke-linejoin: round;
   vertical-align: -0.2em;
 }
+
+/* Шапка администратора: имя скрываем, чтобы хватило места */
+.header-actions .auth-user:has(.auth-user__admin:not(.is-hidden)) .auth-user__name {
+  display: none;
+}
+
+/* Поиск не сжимается в ноль, лишнее переносится на новую строку */
+.site-header__inner:has(.search) {
+  flex-wrap: wrap;
+}
+
+.site-header .search {
+  flex: 1 1 200px;
+  min-width: 200px;
+}
+
+@media (max-width: 1100px) {
+  .site-header .search {
+    flex-basis: 100%;
+  }
+}
+
+/* Окно 1101–1280px: меньше отступы, всё в одну строку */
+@media (min-width: 1101px) and (max-width: 1280px) {
+  .site-header__inner,
+  .main-nav {
+    gap: var(--space-3);
+  }
+
+  .site-header .search {
+    flex-basis: 160px;
+    min-width: 160px;
+  }
+}

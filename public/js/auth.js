@@ -370,7 +370,8 @@
           adminLink.href = 'admin-auctions.html';
           adminLink.className = 'auth-user__admin';
           adminLink.setAttribute('data-admin-auctions-link', '');
-          adminLink.textContent = 'Аукционы и жалобы';
+          adminLink.textContent = 'Админ';
+          adminLink.title = 'Аукционы и жалобы';
           var logoutButton = container.querySelector('[data-auth-logout]');
           container.insertBefore(adminLink, logoutButton || null);
         }
@@ -518,6 +519,11 @@
       });
     }
   };
+
+  // при возврате кнопкой «Назад» перезагружаем страницу, чтобы данные были свежими
+  window.addEventListener('pageshow', function (e) {
+    if (e.persisted) location.reload();
+  });
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();
