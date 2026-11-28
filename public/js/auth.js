@@ -356,7 +356,9 @@
       el.classList.toggle('is-visible', logged);
     });
     qsa(document, '[data-auth-username]').forEach(function (el) {
-      el.textContent = user && user.email ? user.email : '';
+      var email = user && user.email ? user.email : '';
+      el.textContent = email.split('@')[0];
+      el.title = email;
     });
 
     // Ссылка на административную панель показывается только администратору.
@@ -484,7 +486,7 @@
       ensureVerifyPane(scope);
       bindScope(scope, function () {
         var next = new URLSearchParams(location.search).get('next');
-        location.href = next || 'index.html';
+        location.href = /^[\w-]+\.html(\?.*)?$/.test(next || '') ? next : 'index.html';
       });
     });
 

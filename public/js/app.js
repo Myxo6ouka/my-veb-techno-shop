@@ -176,7 +176,7 @@
             '" data-name="' + escapeHtml(c.name) + '">' +
             '<span class="category-tile__icon" aria-hidden="true">' + '<span class="category-tile__icon">' + (c.image
               ? '<img src="' + escapeHtml(c.image) + '" alt="">'
-              : escapeHtml(String(c.name).charAt(0))) + '</span>' + + '</span>' +
+              : escapeHtml(String(c.name).charAt(0))) + '</span>' + '</span>' +
             escapeHtml(c.name) +
             '<span class="category-tile__count">' +
             (c.products_count || 0) + ' шт.</span>' +

@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Корзина покупок TechnoShop">
+  <title>Корзина — TechnoShop</title>
+  <link rel="stylesheet" href="css/ui-kit.css">
+  <link rel="stylesheet" href="css/main.css">
+  <link rel="stylesheet" href="css/auth.css">
+  <link rel="stylesheet" href="css/cart.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container site-header__inner">
+      <a class="logo" href="index.html"><span class="logo__mark">⚡</span> TechnoShop</a>
+      <nav class="main-nav" id="main-nav" aria-label="Основная навигация">
+        <a href="index.html">Главная</a>
+        <a href="catalog.html">Каталог</a>
+        <a href="auctions.html">Аукционы</a>
+      </nav>
+      <div class="header-actions">
+        <a class="btn btn--outline btn--sm cart-link is-active" href="cart.html">🛒 Корзина <span class="cart-link__count" id="cart-count">0</span></a>
+        <a class="btn btn--accent btn--sm" href="login.html?next=cart.html" data-auth-guest data-auth-open="login">Войти</a>
+        <div class="auth-user" data-auth-user><span class="auth-user__name" data-auth-username></span><button class="auth-user__logout" type="button" data-auth-logout>Выйти</button></div>
+        <button class="burger" id="burger" type="button" aria-label="Открыть меню" aria-expanded="false" aria-controls="main-nav">☰</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container cart-page" id="main">
+    <nav class="breadcrumbs" aria-label="Хлебные крошки"><a href="index.html">Главная</a><span>/</span><span>Корзина</span></nav>
+    <div class="cart-heading"><div><p class="eyebrow">Ваши покупки</p><h1>Корзина</h1><p class="muted">Изменяйте количество товаров и применяйте промокоды — суммы пересчитываются автоматически.</p></div><a class="btn btn--outline" href="catalog.html">Продолжить покупки</a></div>
+
+    <div id="cart-message" class="cart-message hidden" role="status" aria-live="polite"></div>
+    <div id="cart-loading" class="cart-loading">Загружаем корзину…</div>
+    <div id="cart-auth" class="cart-empty hidden"><div class="cart-empty__icon">🔐</div><h2>Войдите в аккаунт</h2><p>Корзина сохраняется на сервере и привязана к вашей учётной записи.</p><a class="btn" href="login.html?next=cart.html" data-auth-open="login">Войти</a></div>
+    <div id="cart-empty" class="cart-empty hidden"><div class="cart-empty__icon">🛒</div><h2>Корзина пока пуста</h2><p>Добавьте товары из каталога, и они появятся здесь.</p><a class="btn" href="catalog.html">Перейти в каталог</a></div>
+
+    <div class="cart-layout hidden" id="cart-content">
+      <section class="cart-items-section" aria-labelledby="cart-items-title">
+        <div class="cart-section-heading"><h2 id="cart-items-title">Товары <span id="cart-items-count" class="cart-heading-count">0</span></h2><button class="cart-clear" id="clear-cart" type="button">Очистить корзину</button></div>
+        <div id="cart-items" class="cart-items"></div>
+      </section>
+
+      <aside class="cart-summary" aria-labelledby="summary-title">
+        <h2 id="summary-title">Ваш заказ</h2>
+        <form id="promo-form" class="promo-form">
+          <label for="promo-code">Промокод</label>
+          <div class="promo-form__row"><input class="form-control" id="promo-code" name="code" type="text" maxlength="50" placeholder="Введите промокод" autocomplete="off"><button class="btn btn--outline" type="submit">Применить</button></div>
+          <p id="promo-feedback" class="promo-feedback" aria-live="polite"></p>
+        </form>
+        <div id="applied-promo" class="applied-promo hidden"><span id="applied-promo-text"></span><button id="remove-promo" type="button" aria-label="Убрать промокод">×</button></div>
+        <div class="summary-lines"><div><span>Товары</span><strong id="subtotal">0,00 Br</strong></div><div class="summary-discount"><span>Скидка</span><strong id="discount">−0,00 Br</strong></div></div>
+        <div class="summary-total"><span>Итого</span><strong id="total">0,00 Br</strong></div>
+        <p class="summary-note">Итоговая сумма и наличие товаров проверяются сервером.</p>
+        <button class="btn btn--block cart-checkout" id="checkout-link" type="button" disabled>Оформление заказа — следующий этап</button>
+      </aside>
+    </div>
+  </main>
+
+  <footer class="site-footer"><div class="container"><p>© TechnoShop</p></div></footer>
+  <script src="js/auth.js"></script>
+  <script src="js/cart.js"></script>
+</body>
+</html>
