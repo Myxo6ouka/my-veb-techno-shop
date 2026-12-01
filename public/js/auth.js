@@ -252,13 +252,25 @@
       });
     });
 
-    // показать/скрыть пароль
+        // показать/скрыть пароль
     qsa(form, '.auth-password__toggle').forEach(function (btn) {
+      var input = btn.parentNode.querySelector('input');
+
+      function drawIcon() {
+        var visible = input.type === 'text';
+        btn.innerHTML =
+          '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#555" stroke-width="2" aria-hidden="true">' +
+            '<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/>' +
+            '<circle cx="12" cy="12" r="3"/>' +
+            (visible ? '<path d="M4 4l16 16"/>' : '') +
+          '</svg>';
+        btn.setAttribute('aria-label', visible ? 'Скрыть пароль' : 'Показать пароль');
+      }
+
+      drawIcon();
       btn.addEventListener('click', function () {
-        var input = btn.parentNode.querySelector('input');
-        var show = input.type === 'password';
-        input.type = show ? 'text' : 'password';
-        btn.textContent = show ? '<i class="fi fi-rr-eye-crossed"></i>' : '<i class="fi fi-rs-eye"></i>';
+        input.type = input.type === 'password' ? 'text' : 'password';
+        drawIcon();
       });
     });
 
