@@ -144,63 +144,82 @@
       </aside>
     </div>
 
-    <div class="cart-layout hidden" id="step-payment">
-      <section class="cart-items-section" aria-labelledby="payment-title">
-        <h2 id="payment-title" class="checkout-section-title">Оплата заказа #<span id="payment-order-id"></span></h2>
-        <p class="muted checkout-lead">Заказ создан со статусом <strong id="payment-order-status"></strong>. Выберите способ оплаты:</p>
+    <!-- Модальное окно оплаты -->
+    <div class="pay-modal hidden" id="step-payment" role="dialog" aria-modal="true" aria-labelledby="payment-title">
+      <div class="pay-modal__dialog">
+        <button class="pay-modal__close" id="pay-close" type="button" aria-label="Закрыть">×</button>
+        <div class="pay-modal__layout">
+          <section class="cart-items-section" aria-labelledby="payment-title">
+            <div class="pay-modal__status" id="pay-status"></div>
+            <h2 id="payment-title" class="checkout-section-title">Оплата заказа #<span id="payment-order-id"></span></h2>
+            <p class="muted checkout-lead">Заказ создан со статусом <strong id="payment-order-status"></strong>. Выберите способ оплаты:</p>
 
-        <form id="payment-form" class="checkout-form" novalidate>
-          <div class="delivery-options">
-            <label class="delivery-option">
-              <input type="radio" name="payment_method" value="Карта" checked>
-              <span class="delivery-option__body">
-                <strong>Карта</strong>
-                <span class="muted">Онлайн-оплата (тестовая карта: 4242 4242 4242 4242).</span>
-              </span>
-            </label>
-            <label class="delivery-option">
-              <input type="radio" name="payment_method" value="Наличные">
-              <span class="delivery-option__body">
-                <strong>Наличные</strong>
-                <span class="muted">Оплата при получении заказа.</span>
-              </span>
-            </label>
-          </div>
-
-          <div class="card-fields" id="card-fields-group">
-            <div class="form-group">
-              <label class="form-label" for="card-number">Номер карты</label>
-              <input class="form-control" id="card-number" name="card_number" type="text" inputmode="numeric" maxlength="19" placeholder="XXXX XXXX XXXX XXXX" autocomplete="cc-number">
-            </div>
-            <div class="card-fields__row">
-              <div class="form-group">
-                <label class="form-label" for="card-expiry">Срок (ММ/ГГ)</label>
-                <input class="form-control" id="card-expiry" name="card_expiry" type="text" inputmode="numeric" maxlength="5" placeholder="ММ/ГГ" autocomplete="cc-exp">
+            <form id="payment-form" class="checkout-form" novalidate>
+              <div class="delivery-options">
+                <label class="delivery-option">
+                  <input type="radio" name="payment_method" value="Карта" checked>
+                  <span class="delivery-option__body">
+                    <strong>Карта</strong>
+                    <span class="muted">Онлайн-оплата (тестовая карта: 4242 4242 4242 4242).</span>
+                  </span>
+                </label>
+                <label class="delivery-option">
+                  <input type="radio" name="payment_method" value="Наличные">
+                  <span class="delivery-option__body">
+                    <strong>Наличные</strong>
+                    <span class="muted">Оплата при получении заказа.</span>
+                  </span>
+                </label>
               </div>
-              <div class="form-group">
-                <label class="form-label" for="card-cvv">CVV</label>
-                <input class="form-control" id="card-cvv" name="card_cvv" type="password" inputmode="numeric" maxlength="3" placeholder="123" autocomplete="cc-csc">
+
+              <div class="card-fields" id="card-fields-group">
+                <div class="form-group">
+                  <label class="form-label" for="card-number">Номер карты</label>
+                  <input class="form-control" id="card-number" name="card_number" type="text" inputmode="numeric" maxlength="19" placeholder="XXXX XXXX XXXX XXXX" autocomplete="cc-number">
+                </div>
+                <div class="card-fields__row">
+                  <div class="form-group">
+                    <label class="form-label" for="card-expiry">Срок (ММ/ГГ)</label>
+                    <input class="form-control" id="card-expiry" name="card_expiry" type="text" inputmode="numeric" maxlength="5" placeholder="ММ/ГГ" autocomplete="cc-exp">
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="card-cvv">CVV</label>
+                    <input class="form-control" id="card-cvv" name="card_cvv" type="password" inputmode="numeric" maxlength="3" placeholder="123" autocomplete="cc-csc">
+                  </div>
+                </div>
               </div>
+
+              <p class="field-error" id="payment-error" aria-live="polite"></p>
+
+              <div class="checkout-actions">
+                <button class="btn" id="pay-order-btn" type="submit">Подтвердить оплату</button>
+              </div>
+            </form>
+          </section>
+
+          <aside class="cart-summary" aria-label="Детали заказа">
+            <h2>Детали заказа</h2>
+            <div class="order-meta" id="payment-order-meta"></div>
+            <div id="payment-order-items" class="order-preview-list"></div>
+            <div class="summary-lines">
+              <div class="summary-discount"><span>Скидка</span><strong id="payment-discount">−0,00 Br</strong></div>
             </div>
-          </div>
-
-          <p class="field-error" id="payment-error" aria-live="polite"></p>
-
-          <div class="checkout-actions">
-            <button class="btn" id="pay-order-btn" type="submit">Подтвердить оплату</button>
-          </div>
-        </form>
-      </section>
-
-      <aside class="cart-summary" aria-label="Детали заказа">
-        <h2>Детали заказа</h2>
-                <div class="order-meta" id="payment-order-meta"></div>
-        <div id="payment-order-items" class="order-preview-list"></div>
-        <div class="summary-lines">
-          <div class="summary-discount"><span>Скидка</span><strong id="payment-discount">−0,00 Br</strong></div>
+            <div class="summary-total"><span>Итого</span><strong id="payment-total">0,00 Br</strong></div>
+          </aside>
         </div>
-        <div class="summary-total"><span>Итого</span><strong id="payment-total">0,00 Br</strong></div>
-      </aside>
+      </div>
+    </div>
+
+    <!-- Окно оплаты закрыто, заказ ещё не оплачен -->
+    <div class="hidden" id="step-pending">
+      <section class="cart-items-section order-success">
+        <h2 class="checkout-section-title">Заказ #<span id="pending-order-id"></span> ожидает оплаты</h2>
+        <p class="muted checkout-lead">Окно оплаты закрыто. Заказ создан, но ещё не оплачен.</p>
+        <div class="checkout-actions">
+          <button class="btn" id="pending-pay-btn" type="button">Оплатить</button>
+          <a class="btn btn--outline" href="catalog.html">В каталог</a>
+        </div>
+      </section>
     </div>
 
     <div class="hidden" id="step-success">

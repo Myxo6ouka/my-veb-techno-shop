@@ -1,6 +1,7 @@
 /* ===== TechnoShop | корзина и оформление заказа =====
    Корзина: GET /api/cart, PATCH|DELETE /api/cart/items/:id, DELETE /api/cart, POST|DELETE /api/cart/promo
-   Заказ:   POST /api/orders, POST /api/orders/:id/pay */
+   Заказ:   POST /api/orders, POST /api/orders/:id/pay
+   Оплата открывается в модальном окне (#step-payment); если окно закрыли без оплаты, показывается #step-pending */
 (function () {
   'use strict';
 
@@ -12,7 +13,8 @@
     cart: null,
     step: 'cart',
     order: null,
-    paymentMessage: ''
+    paymentMessage: '',
+    done: false // оплата прошла: кнопку «Подтвердить оплату» не включаем снова
   };
 
   var queue = Promise.resolve();
@@ -73,14 +75,17 @@
     state.cart = null;
     state.order = null;
     state.step = 'cart';
+    state.done = false;
     setCount(null);
     hideMessage();
     promoFeedback('');
+    document.body.style.overflow = '';
     $('checkout-stepper').classList.add('hidden');
     $('cart-loading').classList.add('hidden');
     $('cart-content').classList.add('hidden');
     $('step-delivery').classList.add('hidden');
     $('step-payment').classList.add('hidden');
+    $('step-pending').classList.add('hidden');
     $('step-success').classList.add('hidden');
     $('cart-empty').classList.add('hidden');
     $('cart-auth').classList.remove('hidden');
@@ -160,11 +165,19 @@
     }).join('');
   }
 
+  // Цветной бейдж статуса оплаты: жёлтый — ждёт оплаты, зелёный — оплачен, синий — оплата при получении
+  function statusBadge(text, animate) {
+    var cls = text === 'Оплачен' ? 'paid'
+      : text === 'Оплата при получении' ? 'cash'
+      : text === 'Возврат' ? 'fail' : 'wait';
+    return '<span class="status-badge status-badge--' + cls + (animate ? ' is-changed' : '') + '">' + escapeHtml(text) + '</span>';
+  }
+
   function orderMetaHtml(order) {
     var rows = [
       '<div><span>Способ получения:</span><strong>' + escapeHtml(order.delivery_method) + '</strong></div>',
       '<div><span>Статус заказа:</span><strong>' + escapeHtml(order.status) + '</strong></div>',
-      '<div><span>Статус оплаты:</span><strong>' + escapeHtml(order.payment_status) + '</strong></div>'
+      '<div><span>Статус оплаты:</span>' + statusBadge(order.payment_status) + '</div>'
     ];
     if (order.delivery_address) {
       rows.push('<div><span>Адрес доставки:</span><strong>' + escapeHtml(order.delivery_address) + '</strong></div>');
@@ -186,7 +199,8 @@
     }
     stepper.classList.remove('hidden');
 
-    var activeNum = state.step === 'delivery' ? 2 : (state.step === 'payment' || state.step === 'success') ? 3 : 1;
+    var activeNum = state.step === 'delivery' ? 2
+      : (state.step === 'payment' || state.step === 'pending' || state.step === 'success') ? 3 : 1;
     var items = stepper.querySelectorAll('[data-step-indicator]');
     items.forEach(function (el) {
       var num = Number(el.dataset.stepIndicator);
@@ -208,9 +222,12 @@
     $('courier-address-group').classList.toggle('hidden', !isCourier);
   }
 
-  function renderPaymentStep() {
+  // animate = true: бейдж статуса «выскакивает» после смены (например, «Ожидает оплаты» -> «Оплачен»)
+  function renderPaymentStep(animate) {
     var order = state.order;
     if (!order) return;
+    $('pay-status').innerHTML = '<span>Статус оплаты:</span> ' + statusBadge(order.payment_status, animate === true);
+    $('pay-order-btn').disabled = state.done;
     $('payment-order-id').textContent = order.id;
     $('payment-order-status').textContent = order.status;
     $('payment-order-meta').innerHTML = orderMetaHtml(order);
@@ -241,7 +258,10 @@
     $('cart-content').classList.add('hidden');
     $('step-delivery').classList.add('hidden');
     $('step-payment').classList.add('hidden');
+    $('step-pending').classList.add('hidden');
     $('step-success').classList.add('hidden');
+    // пока открыто модальное окно, страница под ним не прокручивается
+    document.body.style.overflow = nextStep === 'payment' ? 'hidden' : '';
 
     if (nextStep === 'cart') {
       $('page-title').textContent = 'Корзина';
@@ -253,10 +273,18 @@
       renderDeliveryStep();
       $('step-delivery').classList.remove('hidden');
     } else if (nextStep === 'payment') {
+      state.done = false;
       $('page-title').textContent = 'Оплата заказа';
       $('page-subtitle').textContent = 'Завершите оплату заказа картой или выберите оплату наличными при получении.';
       renderPaymentStep();
       $('step-payment').classList.remove('hidden');
+      var firstRadio = document.querySelector('input[name="payment_method"]:checked');
+      if (firstRadio) firstRadio.focus();
+    } else if (nextStep === 'pending') {
+      $('page-title').textContent = 'Заказ ожидает оплаты';
+      $('page-subtitle').textContent = 'Вы можете вернуться к оплате в любой момент.';
+      $('pending-order-id').textContent = state.order.id;
+      $('step-pending').classList.remove('hidden');
     } else if (nextStep === 'success') {
       $('page-title').textContent = 'Заказ оформлен';
       $('page-subtitle').textContent = 'Данные заказа сохранены в системе.';
@@ -292,27 +320,6 @@
     }
     var hasPromo = !!cart.promo;
     $('promo-code').placeholder = hasPromo ? 'Введите другой промокод' : 'Введите промокод';
-    $('promo-form').addEventListener('submit', function (event) {
-  event.preventDefault();
-  var code = $('promo-code').value.trim();
-  if (!code) { promoFeedback('Введите промокод.'); return; }
-
-  var current = state.cart && state.cart.promo;
-  if (current && String(current.code).toLowerCase() === code.toLowerCase()) {
-    promoFeedback('Этот промокод уже применён.');
-    return;
-  }
-  var replacing = !!current;
-
-  promoFeedback('');
-  sendCart(CART_API + '/promo', { method: 'POST', body: JSON.stringify({ code: code }) })
-    .then(function (ok) {
-      if (!ok) return;
-      $('promo-code').value = '';
-      promoFeedback(replacing ? 'Промокод заменён.' : 'Промокод успешно применён.', true);
-    })
-    .catch(function (err) { promoFeedback(err.message); });
-  });
   }
 
   function render() {
@@ -380,16 +387,25 @@
     }).catch(showError);
   });
 
+  // Промокод. Обработчик один (раньше он дублировался внутри renderCartView и срабатывал по несколько раз)
   $('promo-form').addEventListener('submit', function (event) {
     event.preventDefault();
     var code = $('promo-code').value.trim();
     if (!code) { promoFeedback('Введите промокод.'); return; }
+
+    var current = state.cart && state.cart.promo;
+    if (current && String(current.code).toLowerCase() === code.toLowerCase()) {
+      promoFeedback('Этот промокод уже применён.');
+      return;
+    }
+    var replacing = !!current;
+
     promoFeedback('');
     sendCart(CART_API + '/promo', { method: 'POST', body: JSON.stringify({ code: code }) })
       .then(function (ok) {
         if (!ok) return;
         $('promo-code').value = '';
-        promoFeedback('Промокод успешно применён.', true);
+        promoFeedback(replacing ? 'Промокод заменён.' : 'Промокод успешно применён.', true);
       })
       .catch(function (err) { promoFeedback(err.message); });
   });
@@ -476,7 +492,7 @@
 
   $('payment-form').addEventListener('submit', function (event) {
     event.preventDefault();
-    if (!state.order) return;
+    if (!state.order || state.done) return;
 
     $('payment-error').textContent = '';
     var selected = document.querySelector('input[name="payment_method"]:checked');
@@ -518,21 +534,48 @@
       .then(function (result) {
         state.order = result.order || state.order;
         state.paymentMessage = result.message || 'Заказ оформлен.';
+        state.done = true;
         $('card-cvv').value = '';
-        setStep('success');
+        renderPaymentStep(true); // бейдж меняется на «Оплачен» (или «Оплата при получении») с анимацией
+        btn.textContent = state.order.payment_status === 'Оплачен' ? 'Оплачено ✓' : 'Заказ принят ✓';
+        setTimeout(function () {
+          btn.textContent = 'Подтвердить оплату';
+          if (state.step === 'payment') setStep('success');
+        }, 1200);
       })
       .catch(function (err) {
         if (err.status === 401) { showAuth(); return; }
         $('payment-error').textContent = err.message;
       })
       .finally(function () {
-        btn.disabled = false;
+        if (!state.done) btn.disabled = false; // после успешной оплаты кнопка остаётся выключенной
       });
+  });
+
+  // Закрытие окна оплаты без оплаты: заказ остаётся «Ожидает оплаты», можно вернуться кнопкой «Оплатить»
+  function closePayment() {
+    if (state.done || !state.order || state.step !== 'payment') return;
+    setStep('pending');
+  }
+
+  $('pay-close').addEventListener('click', closePayment);
+
+  $('step-payment').addEventListener('mousedown', function (event) {
+    if (event.target === this) closePayment(); // клик по тёмному фону
+  });
+
+  document.addEventListener('keydown', function (event) {
+    if (event.key === 'Escape' && state.step === 'payment') closePayment();
+  });
+
+  $('pending-pay-btn').addEventListener('click', function () {
+    if (state.order) setStep('payment');
   });
 
   $('new-order-btn').addEventListener('click', function () {
     state.order = null;
     state.paymentMessage = '';
+    state.done = false;
     state.step = 'cart';
     loadCart();
   });
