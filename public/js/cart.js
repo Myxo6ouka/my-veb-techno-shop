@@ -290,6 +290,29 @@
       $('applied-promo-text').textContent = 'Промокод ' + cart.promo.code +
         (cart.promo.valid ? ' применён (−' + cart.promo.discount_percent + '%)' : ': ' + cart.promo.reason);
     }
+    var hasPromo = !!cart.promo;
+    $('promo-code').placeholder = hasPromo ? 'Введите другой промокод' : 'Введите промокод';
+    $('promo-form').addEventListener('submit', function (event) {
+  event.preventDefault();
+  var code = $('promo-code').value.trim();
+  if (!code) { promoFeedback('Введите промокод.'); return; }
+
+  var current = state.cart && state.cart.promo;
+  if (current && String(current.code).toLowerCase() === code.toLowerCase()) {
+    promoFeedback('Этот промокод уже применён.');
+    return;
+  }
+  var replacing = !!current;
+
+  promoFeedback('');
+  sendCart(CART_API + '/promo', { method: 'POST', body: JSON.stringify({ code: code }) })
+    .then(function (ok) {
+      if (!ok) return;
+      $('promo-code').value = '';
+      promoFeedback(replacing ? 'Промокод заменён.' : 'Промокод успешно применён.', true);
+    })
+    .catch(function (err) { promoFeedback(err.message); });
+  });
   }
 
   function render() {
