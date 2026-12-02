@@ -194,4 +194,31 @@
 
       <aside class="cart-summary" aria-label="Детали заказа">
         <h2>Детали заказа</h2>
-        <div class="order-meta" id="payment-order-meta"></div>
+                <div class="order-meta" id="payment-order-meta"></div>
+        <div id="payment-order-items" class="order-preview-list"></div>
+        <div class="summary-lines">
+          <div class="summary-discount"><span>Скидка</span><strong id="payment-discount">−0,00 Br</strong></div>
+        </div>
+        <div class="summary-total"><span>Итого</span><strong id="payment-total">0,00 Br</strong></div>
+      </aside>
+    </div>
+
+    <div class="hidden" id="step-success">
+      <section class="cart-items-section order-success">
+        <h2 class="checkout-section-title">Заказ #<span id="success-order-id"></span> оформлен</h2>
+        <p class="muted checkout-lead" id="success-message"></p>
+        <div class="order-meta" id="success-order-meta"></div>
+        <div id="success-order-items" class="order-preview-list"></div>
+        <div class="summary-total"><span>Итого</span><strong id="success-total">0,00 Br</strong></div>
+        <div class="checkout-actions">
+          <a class="btn" href="catalog.html">В каталог</a>
+          <button class="btn btn--outline" id="new-order-btn" type="button">Вернуться в корзину</button>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script src="js/auth.js"></script>
+  <script src="js/cart.js"></script>
+</body>
+</html>
