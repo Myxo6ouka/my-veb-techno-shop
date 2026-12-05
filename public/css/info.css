@@ -1,0 +1,28 @@
+/* Страницы «Категории» и «О магазине» */
+.info-page { flex: 1; padding-top: 28px; padding-bottom: 64px; }
+.info-page .breadcrumbs { display: flex; gap: 10px; margin-bottom: 20px; color: var(--color-text-muted); font-size: .9rem; }
+.info-page section { margin-bottom: 40px; }
+
+.category-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 16px; margin-top: 20px; }
+.category-card { overflow: hidden; color: var(--color-text); background: var(--color-surface); border: 1px solid #e2e8f0; border-radius: var(--radius-lg); box-shadow: var(--shadow-sm); }
+.category-card:hover { text-decoration: none; box-shadow: var(--shadow-md); }
+.category-card__media { display: grid; place-items: center; height: 150px; font-size: 3rem; font-weight: 700; color: var(--color-primary); background: linear-gradient(135deg, #e0f2fe, #ede9fe); }
+.category-card__media img { width: 100%; height: 150px; object-fit: contain; }
+.category-card__body { padding: 16px; }
+.category-card__body strong { display: block; font-size: var(--fs-lg); }
+
+.about-hero { padding: 40px 32px; color: #fff; background: linear-gradient(135deg, #0f172a, #1e3a8a); border-radius: var(--radius-lg); }
+.about-hero p { max-width: 640px; }
+.about-row { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; align-items: center; }
+.about-row img { width: 100%; height: auto; }
+.about-row--reverse img { order: 2; }
+.about-steps, .reviews { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
+.about-steps { margin: 0; padding: 0; list-style-position: inside; }
+.about-steps li, .review { padding: 20px; background: var(--color-surface); border: 1px solid #e2e8f0; border-radius: var(--radius-lg); }
+.review__stars { margin: 10px 0; color: #f59e0b; font-size: 1.25rem; }
+
+@media (max-width: 700px) {
+  .about-row { grid-template-columns: 1fr; gap: 16px; }
+  .about-row--reverse img { order: 0; }
+  .about-hero { padding: 24px 20px; }
+}

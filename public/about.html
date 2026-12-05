@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="О магазине — TechnoShop">
+  <title>О магазине — TechnoShop</title>
+  <link rel="stylesheet" href="css/ui-kit.css">
+  <link rel="stylesheet" href="css/main.css">
+  <link rel="stylesheet" href="css/auth.css">
+  <link rel="stylesheet" href="css/info.css">
+  <link rel="icon" type="image/svg+xml" href="img/favicon.svg">
+  <link rel="stylesheet" href="https://cdn-uicons.flaticon.com/2.6.0/uicons-regular-straight/css/uicons-regular-straight.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container site-header__inner">
+      <a class="logo" href="index.html"><span class="logo__mark"><i class="fi fi-rs-bolt" aria-hidden="true"></i></span> TechnoShop</a>
+      <nav class="main-nav" id="main-nav" aria-label="Основная навигация">
+        <a href="index.html">Главная</a>
+        <a href="catalog.html">Каталог</a>
+        <a href="auctions.html">Аукционы</a>
+        <a href="categories.html">Категории</a>
+        <a class="is-active" href="about.html">О магазине</a>
+      </nav>
+      <div class="header-actions">
+        <a class="btn btn--outline btn--sm cart-link" href="cart.html"><i class="fi fi-rs-shopping-cart"></i> Корзина <span class="cart-link__count" id="cart-count">0</span></a>
+        <a class="btn btn--accent btn--sm" href="login.html?next=about.html" data-auth-guest data-auth-open="login">Войти</a>
+        <div class="auth-user" data-auth-user><a class="auth-avatar" href="profile.html" data-auth-avatar aria-label="Личный кабинет"></a><button class="auth-user__logout" type="button" data-auth-logout>Выйти</button></div>
+        <button class="burger" id="burger" type="button" aria-label="Открыть меню" aria-expanded="false" aria-controls="main-nav"><i class="fi fi-rs-menu-burger" aria-hidden="true"></i></button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container info-page" id="main">
+    <nav class="breadcrumbs" aria-label="Хлебные крошки"><a href="index.html">Главная</a><span>/</span><span>О магазине</span></nav>
+    <section class="about-hero">
+      <h1>О магазине TechnoShop</h1>
+      <p>TechnoShop — учебный проект: интернет-магазин новой и б/у техники. Мы показываем состояние подержанных устройств и даём купить их на аукционе с падающей ценой.</p>
+      <a class="btn btn--accent" href="catalog.html">Смотреть каталог</a>
+    </section>
+    <section class="about-row">
+      <img src="img/about-check.svg" alt="" width="480" height="320">
+      <div><h2>Оценка состояния</h2><p>Для б/у техники в карточке товара указываются состояние, вероятность поломки и расчётный остаточный ресурс.</p><p>Это помогает сравнивать устройства не только по цене.</p></div>
+    </section>
+    <section class="about-row about-row--reverse">
+      <img src="img/about-auction.svg" alt="" width="480" height="320">
+      <div><h2>Аукцион с падающей ценой</h2><p>Цена лота снижается по шагам через заданные промежутки времени, но не ниже установленного минимума.</p><p>Кто первым решил купить, тот и забирает товар. Если цена кажется завышенной, можно отправить жалобу.</p></div>
+    </section>
+    <section class="about-row">
+      <img src="img/about-delivery.svg" alt="" width="480" height="320">
+      <div><h2>Доставка и оплата</h2><p><strong>Самовывоз:</strong> бесплатно, по коду выдачи.</p><p><strong>Курьер:</strong> доставка по указанному адресу.</p><p><strong>Оплата:</strong> картой онлайн (в проекте это эмуляция) или наличными при получении.</p></div>
+    </section>
+    <section>
+      <h2 class="section__title">Как сделать заказ</h2>
+      <ol class="about-steps"><li>Зарегистрируйтесь и подтвердите email</li><li>Добавьте товары в корзину</li><li>Выберите получение и оплату</li><li>Следите за статусом в личном кабинете</li></ol>
+    </section>
+
+    <section>
+      <h2 class="section__title">Отзывы</h2>
+      <p class="text-muted">Это примеры оформления, а не отзывы реальных покупателей.</p>
+      <div class="reviews">
+        <article class="review"><span class="badge badge--warning">Пример</span><div class="review__stars" aria-label="Оценка 5 из 5">★★★★★</div><p>Здесь покупатель рассказывает, совпало ли состояние б/у ноутбука с описанием.</p><strong>Покупатель А</strong></article>
+        <article class="review"><span class="badge badge--warning">Пример</span><div class="review__stars" aria-label="Оценка 4 из 5">★★★★☆</div><p>Здесь отзыв о доставке курьером: сроки и упаковка.</p><strong>Покупатель Б</strong></article>
+        <article class="review"><span class="badge badge--warning">Пример</span><div class="review__stars" aria-label="Оценка 5 из 5">★★★★★</div><p>Здесь впечатление от покупки на аукционе с падающей ценой.</p><strong>Покупатель В</strong></article>
+      </div>
+    </section>
+
+    <section>
+      <h2 class="section__title">Контакты</h2>
+      <p>Email: <a href="mailto:admintechnoshop@gmail.com">admintechnoshop@gmail.com</a><br>Пн–Пт, 9:00–18:00</p>
+    </section>
+  </main>
+
+  <!-- ============ Подвал ============ -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="site-footer__grid">
+        <div>
+          <a class="logo" href="index.html"><span class="logo__mark" aria-hidden="true"><i class="fi fi-rs-bolt" aria-hidden="true"></i></span> TechnoShop</a>
+          <p>Учебный проект: магазин новой и б/у техники.</p>
+        </div>
+        <div>
+          <h4>Магазин</h4>
+          <ul>
+            <li><a href="catalog.html">Каталог</a></li>
+            <li><a href="auctions.html">Аукционы</a></li>
+            <li><a href="cart.html">Корзина</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4>Покупателям</h4>
+          <ul>
+            <li><a href="about.html">О магазине</a></li>
+            <li><a href="index.html#delivery">Доставка и оплата</a></li>
+            <li><a href="index.html#complaints">Жалобы на цену</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4>Контакты</h4>
+          <ul>
+            <li>admintechnoshop@gmail.com</li>
+            <li>Пн–Пт, 9:00–18:00</li>
+          </ul>
+        </div>
+      </div>
+      <div class="site-footer__bottom">© 2026 TechnoShop. Все права защищены.</div>
+    </div>
+  <p class="icons-credit" style="text-align:center;font-size:12px"><a href="https://www.flaticon.com/uicons">Uicons by Flaticon</a></p>
+</footer>
+
+  <script src="js/auth.js"></script>
+  <script src="js/info.js"></script>
+</body>
+</html>

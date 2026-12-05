@@ -296,6 +296,7 @@
       pending = { email: '', password: '', from: 'login' };
       showAlert(form, 'success', 'Вы вошли в аккаунт!');
       updateHeader();
+      refreshSession(); // подгружаем имя и фото
       document.dispatchEvent(new CustomEvent('auth:login', { detail: data.user }));
       setTimeout(function () { onSuccess(data.user); }, 600);
     }
@@ -373,6 +374,21 @@
       el.title = email;
     });
 
+    // Кружок профиля: фото, а без него первая буква имени
+    qsa(document, '[data-auth-avatar]').forEach(function (el) {
+      var name = (user && (user.name || user.email)) || '';
+      el.textContent = '';
+      el.title = name ? name + ' — личный кабинет' : 'Личный кабинет';
+      if (user && user.avatar) {
+        var img = document.createElement('img');
+        img.src = user.avatar;
+        img.alt = '';
+        el.appendChild(img);
+      } else {
+        el.textContent = name.charAt(0).toUpperCase();
+      }
+    });
+
     // Ссылка на административную панель показывается только администратору.
     qsa(document, '.auth-user').forEach(function (container) {
       var adminLink = container.querySelector('[data-admin-auctions-link]');
@@ -403,7 +419,7 @@
   // Проверяем при загрузке, что токен ещё действителен (живёт 2 часа)
   function refreshSession() {
     if (!Session.token) return;
-    api('GET', '/api/me').then(function (data) {
+    api('GET', '/api/profile').then(function (data) {
       if (data && data.user) {
         safeSet(USER_KEY, JSON.stringify(data.user));
         updateHeader();
@@ -515,6 +531,7 @@
     isLoggedIn: function () { return Session.isLoggedIn(); },
     getUser: function () { return Session.user; },
     getToken: function () { return Session.token; },
+    setUser: function (user) { Session.save(null, user); updateHeader(); },
     /* fetch с заголовком Authorization; при 401 (токен истёк) сессия сбрасывается */
     fetch: function (url, options) {
       options = options || {};

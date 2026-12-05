@@ -2,6 +2,7 @@ const express = require('express');
 const path = require('path');
 const { sequelize } = require('./models');
 const authRoutes = require('./routes/auth');
+const profileRoutes = require('./routes/profile');
 const adminRoutes = require('./routes/admin');
 const adminShopRoutes = require('./routes/admin-shop');
 const catalogRoutes = require('./routes/catalog');
@@ -24,6 +25,9 @@ app.use(express.static(path.join(__dirname, 'public')));
 // ---------- API ----------
 // Регистрация и вход: /api/register, /api/register/verify, /api/register/resend, /api/login, /api/me
 app.use('/api', authRoutes);
+
+// Профиль пользователя: имя и фото
+app.use('/api/profile', profileRoutes);
 
 // Админ-маршруты (только для роли admin): /api/admin/...
 app.use('/api/admin', adminRoutes);

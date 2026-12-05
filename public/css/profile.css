@@ -1,0 +1,63 @@
+/* ===== День 20: личный кабинет ===== */
+.profile-page { flex: 1; padding-top: 28px; padding-bottom: 64px; }
+.profile-page .breadcrumbs { display: flex; gap: 10px; margin-bottom: 20px; color: var(--color-text-muted); font-size: .9rem; }
+.profile-layout { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 24px; align-items: start; }
+
+.panel { padding: 22px; background: var(--color-surface); border: 1px solid #e2e8f0; border-radius: var(--radius-lg); box-shadow: var(--shadow-sm); }
+.panel--center { text-align: center; }
+
+/* Профиль */
+.profile-avatar { display: grid; place-items: center; width: 72px; height: 72px; margin-bottom: 12px; border-radius: 50%; font-size: 2rem; font-weight: 700; color: #fff; background: linear-gradient(135deg, #22d3ee, #6366f1); }
+.profile-card h2 { overflow-wrap: anywhere; }
+.profile-data, .profile-stats { margin: 0 0 20px; }
+.profile-data div { padding: 8px 0; border-bottom: 1px solid #e2e8f0; }
+.profile-page dt { font-size: var(--fs-sm); color: var(--color-text-muted); }
+.profile-page dd { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
+.profile-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.profile-stats div { padding: 10px 12px; border-radius: var(--radius); background: var(--color-bg); }
+.profile-stats dd { font-size: var(--fs-lg); }
+.profile-stats__wide { grid-column: 1 / -1; }
+
+.profile-avatar { overflow: hidden; width: 96px; height: 96px; }
+.profile-avatar img { width: 100%; height: 100%; object-fit: cover; }
+.profile-form { display: grid; gap: 8px; margin-bottom: 20px; }
+.profile-form input[type="file"] { font-size: var(--fs-sm); }
+.profile-form__remove { justify-self: start; padding: 0; font: inherit; font-size: var(--fs-sm); color: var(--color-danger); background: none; border: 0; cursor: pointer; }
+
+.profile-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+.profile-top .profile-avatar { margin: 0; }
+
+/* Список заказов */
+.orders-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.orders-head h2 { margin: 0; }
+.orders-filter { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0 8px; }
+.orders-filter button { padding: 6px 14px; font: inherit; font-size: var(--fs-sm); background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 999px; cursor: pointer; }
+.orders-filter button.is-active { color: #fff; background: var(--color-primary); border-color: var(--color-primary); }
+.orders-updated { font-size: var(--fs-sm); }
+
+.order-card { margin-bottom: 16px; }
+.order-card__top { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; }
+.order-card__top h3 { margin: 0; }
+.order-card__sum { font-size: var(--fs-lg); font-weight: 700; white-space: nowrap; }
+.order-card__badges { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+.order-card .is-changed { animation: badge-pop .5s ease 2; }
+@keyframes badge-pop { 50% { transform: scale(1.15); } }
+
+/* Шкала статуса */
+.order-track { display: flex; margin: 0 0 14px; padding: 0; list-style: none; }
+.order-track li { position: relative; flex: 1; padding-top: 20px; text-align: center; font-size: .75rem; color: var(--color-text-muted); overflow-wrap: anywhere; }
+.order-track li::before { content: ""; position: absolute; top: 6px; left: -50%; width: 100%; height: 3px; background: #e2e8f0; }
+.order-track li:first-child::before { display: none; }
+.order-track li::after { content: ""; z-index: 1; position: absolute; top: 0; left: calc(50% - 7px); width: 14px; height: 14px; border-radius: 50%; background: #cbd5e1; }
+.order-track li.is-done { color: var(--color-text); }
+.order-track li.is-done::before, .order-track li.is-done::after { background: var(--color-primary); }
+.order-track li.is-current { font-weight: 700; }
+.order-track li.is-current::after { box-shadow: 0 0 0 4px var(--color-primary-soft); }
+
+.order-details { margin-top: 14px; padding-top: 14px; border-top: 1px solid #e2e8f0; }
+.order-details p { margin-bottom: 6px; overflow-wrap: anywhere; }
+.order-details ul { margin: 10px 0 0; padding: 0; list-style: none; }
+.order-details li { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 1px dashed var(--color-border); }
+.order-details li strong { white-space: nowrap; }
+
+@media (max-width: 800px) { .profile-layout { grid-template-columns: minmax(0, 1fr); } }

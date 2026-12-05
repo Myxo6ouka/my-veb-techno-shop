@@ -1,0 +1,12 @@
+/* Окна «Категории» и «О магазине» */
+.info-modal { width: min(720px, calc(100% - 32px)); max-height: 85vh; padding: 24px; color: var(--color-text); background: var(--color-surface); border: 0; border-radius: var(--radius-lg); box-shadow: var(--shadow-md); }
+.info-modal::backdrop { background: rgba(7, 11, 22, 0.65); }
+.info-modal__head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
+.info-modal__head h2 { margin: 0; }
+.info-modal__close { font-size: 28px; line-height: 1; color: var(--color-text-muted); background: none; border: 0; cursor: pointer; }
+.info-modal__grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 12px; }
+.info-modal__tile { display: block; padding: 16px; color: var(--color-text); background: var(--color-bg); border: 1px solid #e2e8f0; border-radius: var(--radius); }
+a.info-modal__tile:hover { border-color: var(--color-primary); text-decoration: none; }
+.info-modal__tile strong { display: block; margin-bottom: 4px; }
+.info-modal__tile span { font-size: var(--fs-sm); color: var(--color-text-muted); }
+.info-modal p { margin-bottom: 16px; }
