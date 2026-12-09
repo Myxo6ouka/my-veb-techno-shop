@@ -1,0 +1,65 @@
+/* Дополнения для admin-orders.html. Основа берётся из ui-kit.css, main.css и admin-auctions.css */
+
+/* Сводка */
+.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px; margin-bottom: 24px; }
+.kpi { background: #fff; border: 1px solid #dbe2ea; border-left: 4px solid #16a34a; border-radius: 10px; padding: 14px 16px; }
+.kpi b { display: block; font-size: 26px; line-height: 1.2; }
+.kpi span { color: #64748b; font-size: 13px; }
+.kpi i { font-style: normal; }
+.kpi--blue { border-left-color: #2563eb; }
+.kpi--orange { border-left-color: #f59e0b; }
+.kpi--red { border-left-color: #dc2626; }
+
+/* Фильтры */
+.filters { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 16px; align-items: center; }
+.filters .control--filter { width: auto; min-width: 170px; }
+.find { display: flex; gap: 8px; margin-left: auto; }
+.find .control { width: 140px; }
+
+/* Статусы */
+.pill { display: inline-block; padding: 3px 10px; border-radius: 20px; font-size: 12px; font-weight: 700; white-space: nowrap; background: #e2e8f0; color: #334155; }
+.pill--new { background: #dbeafe; color: #1d4ed8; }
+.pill--work { background: #fef3c7; color: #92400e; }
+.pill--ok { background: #dcfce7; color: #15803d; }
+.pill--bad { background: #fee2e2; color: #b91c1c; }
+
+.row-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+.status-select { min-height: 32px; padding: 4px 8px; font-size: 13px; width: auto; }
+.link-btn { background: none; border: 0; padding: 0; color: #2563eb; font: inherit; font-weight: 700; cursor: pointer; }
+.link-btn:hover { text-decoration: underline; }
+.num { white-space: nowrap; }
+.diff-up { color: #b91c1c; font-weight: 700; }
+.diff-ok { color: #15803d; font-weight: 700; }
+
+/* Пагинация */
+.pager { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 12px 16px; border-top: 1px solid #e2e8f0; flex-wrap: wrap; }
+.pager__btns { display: flex; gap: 4px; }
+.pager button { min-width: 34px; height: 34px; border: 1px solid #cbd5e1; background: #fff; border-radius: 6px; font: inherit; cursor: pointer; }
+.pager button.is-active { background: #2563eb; border-color: #2563eb; color: #fff; }
+.pager button:disabled { opacity: .45; cursor: default; }
+
+/* Карточка заказа */
+.drawer-bg { position: fixed; inset: 0; background: rgba(15, 23, 42, .5); z-index: 90; }
+.drawer { position: fixed; top: 0; right: 0; bottom: 0; width: min(480px, 100%); background: #fff; z-index: 100; display: flex; flex-direction: column; box-shadow: -10px 0 30px rgba(15, 23, 42, .25); }
+.drawer__head { display: flex; justify-content: space-between; align-items: center; padding: 16px 20px; border-bottom: 1px solid #e2e8f0; }
+.drawer__head h2 { margin: 0; font-size: 20px; }
+.drawer__body { padding: 18px 20px 28px; overflow-y: auto; flex: 1; }
+.kv { display: grid; grid-template-columns: 140px 1fr; gap: 8px 12px; margin: 0 0 18px; }
+.kv dt { color: #64748b; }
+.kv dd { margin: 0; word-break: break-word; }
+.sec-title { margin: 18px 0 8px; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: #64748b; font-weight: 800; }
+.items { width: 100%; border-collapse: collapse; }
+.items td { padding: 7px 0; border-bottom: 1px dashed #e2e8f0; }
+.items td:last-child { text-align: right; white-space: nowrap; }
+.total-row { display: flex; justify-content: space-between; padding-top: 10px; font-weight: 800; }
+.drawer-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+.steps { display: flex; gap: 4px; margin: 4px 0 6px; }
+.steps span { flex: 1; height: 6px; border-radius: 3px; background: #e2e8f0; }
+.steps span.is-done { background: #2563eb; }
+.steps--cancel span { background: #fecaca; }
+
+@media (max-width: 760px) {
+  .find { margin-left: 0; width: 100%; }
+  .find .control { flex: 1; }
+  .admin-nav { display: none; }
+}

@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Заказы и жалобы — TechnoShop</title>
+  <link rel="stylesheet" href="css/ui-kit.css">
+  <link rel="stylesheet" href="css/main.css">
+  <link rel="stylesheet" href="css/admin-auctions.css">
+  <link rel="stylesheet" href="css/admin-orders.css">
+  <link rel="icon" type="image/svg+xml" href="img/favicon.svg">
+  <link rel="stylesheet" href="https://cdn-uicons.flaticon.com/2.6.0/uicons-regular-straight/css/uicons-regular-straight.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container admin-header">
+      <a class="logo" href="index.html"><span class="logo__mark"><i class="fi fi-rs-bolt" aria-hidden="true"></i></span> TechnoShop</a>
+      <nav class="admin-nav">
+        <a href="catalog.html">Каталог</a>
+        <a class="is-active" href="admin-orders.html">Заказы и жалобы</a>
+        <a href="admin-auctions.html">Управление аукционами</a>
+      </nav>
+      <a class="btn btn--outline btn--sm" href="index.html">На сайт</a>
+    </div>
+  </header>
+
+  <main class="container admin-page">
+    <div class="page-heading">
+      <div>
+        <p class="eyebrow">Панель администратора</p>
+        <h1>Заказы и жалобы</h1>
+        <p class="muted">Ведите заказы по статусам и разбирайте жалобы покупателей на цену.</p>
+      </div>
+      <button class="btn" id="reload-btn" type="button">↻ Обновить данные</button>
+    </div>
+
+    <div id="page-message" class="notice hidden" role="status"></div>
+    <div id="access-error" class="notice notice--error hidden"></div>
+
+    <section class="kpis" id="kpis" aria-label="Сводка">
+      <div class="kpi"><b id="kpi-orders">—</b><span>Всего заказов</span></div>
+      <div class="kpi kpi--blue"><b id="kpi-new">—</b><span>Новых на странице</span></div>
+      <div class="kpi kpi--orange"><b id="kpi-unpaid">—</b><span>Ожидают оплаты на странице</span></div>
+      <div class="kpi kpi--red"><b id="kpi-complaints">—</b><span>Необработанных жалоб</span></div>
+    </section>
+
+    <div class="tabs" role="tablist" aria-label="Разделы">
+      <button class="tab is-active" id="orders-tab" type="button" role="tab" aria-selected="true" aria-controls="panel-orders" data-tab="orders">
+        Заказы <span id="orders-count" class="tab-count">0</span>
+      </button>
+      <button class="tab" id="complaints-tab" type="button" role="tab" aria-selected="false" aria-controls="panel-complaints" tabindex="-1" data-tab="complaints">
+        Жалобы <span id="complaints-count" class="tab-count">0</span>
+      </button>
+    </div>
+
+    <!-- ЗАКАЗЫ -->
+    <section class="tab-panel is-active" id="panel-orders" role="tabpanel" aria-labelledby="orders-tab">
+      <div class="filters">
+        <select id="f-status" class="control control--filter" aria-label="Статус заказа">
+          <option value="">Все статусы</option>
+          <option>Новый</option><option>Принят</option><option>Собран</option><option>Доставляется</option><option>Выдан</option><option>Отменён</option>
+        </select>
+        <select id="f-payment" class="control control--filter" aria-label="Статус оплаты">
+          <option value="">Любая оплата</option>
+          <option>Ожидает оплаты</option><option>Оплачен</option><option>Возврат</option>
+        </select>
+        <select id="f-delivery" class="control control--filter" aria-label="Способ получения">
+          <option value="">Любое получение</option>
+          <option>Самовывоз</option><option>Курьер</option>
+        </select>
+        <form id="find-form" class="find">
+          <input class="control" id="find-id" type="number" min="1" step="1" placeholder="№ заказа" aria-label="Найти заказ по номеру">
+          <button class="btn btn--outline" type="submit">Открыть</button>
+        </form>
+      </div>
+
+      <div class="table-card">
+        <div class="table-heading"><h3>Список заказов</h3><span class="muted" id="orders-total">Загрузка…</span></div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>№</th><th>Дата</th><th>Клиент</th><th>Получение</th><th>Оплата</th><th>Сумма</th><th>Статус</th><th>Действия</th></tr></thead>
+            <tbody id="orders-table"><tr><td colspan="8" class="empty-cell">Загрузка заказов…</td></tr></tbody>
+          </table>
+        </div>
+        <div class="pager" id="orders-pager"></div>
+      </div>
+      <p class="footnote">Статусы идут только вперёд: Новый → Принят → Собран → Доставляется → Выдан. Отмена возможна до выдачи: товары вернутся на склад, а оплаченный заказ получит статус оплаты «Возврат».</p>
+    </section>
+
+    <!-- ЖАЛОБЫ -->
+    <section class="tab-panel" id="panel-complaints" role="tabpanel" aria-labelledby="complaints-tab">
+      <div class="section-head">
+        <div><h2>Жалобы на цену</h2><p class="muted">Сравните цену с рыночной и отклоните необоснованные обращения.</p></div>
+        <span class="tag tag--orange">Требуют проверки</span>
+      </div>
+      <div class="table-card">
+        <div class="table-heading"><h3>Поступившие жалобы</h3><span class="muted" id="complaints-total">Загрузка…</span></div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>№</th><th>Товар</th><th>Цена</th><th>Рыночная</th><th>Разница</th><th>Жалоб на товар</th><th>Пользователь</th><th>Дата</th><th>Действия</th></tr></thead>
+            <tbody id="complaints-table"><tr><td colspan="9" class="empty-cell">Загрузка жалоб…</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+      <p class="footnote">У жалобы нет статусов: её можно оставить в списке или отклонить (она удаляется). Пересмотр цены сервер выполняет сам после накопления нужного количества жалоб.</p>
+    </section>
+  </main>
+
+  <!-- Карточка заказа -->
+  <div class="drawer-bg hidden" id="drawer-bg"></div>
+  <aside class="drawer hidden" id="drawer" aria-label="Карточка заказа">
+    <div class="drawer__head"><h2 id="drawer-title">Заказ</h2><button class="icon-close" type="button" id="drawer-close" aria-label="Закрыть">×</button></div>
+    <div class="drawer__body" id="drawer-body"></div>
+  </aside>
+
+  <script src="js/admin-orders.js"></script>
+  <script src="js/currency.js"></script>
+</body>
+</html>
