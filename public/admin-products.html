@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Управление товарами — TechnoShop</title>
+  <link rel="stylesheet" href="css/ui-kit.css">
+  <link rel="stylesheet" href="css/main.css">
+  <link rel="stylesheet" href="css/admin-auctions.css">
+  <link rel="stylesheet" href="css/admin-orders.css">
+  <link rel="stylesheet" href="css/admin-products.css">
+  <link rel="icon" type="image/svg+xml" href="img/favicon.svg">
+  <link rel="stylesheet" href="https://cdn-uicons.flaticon.com/2.6.0/uicons-regular-straight/css/uicons-regular-straight.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container admin-header">
+      <a class="logo" href="index.html"><span class="logo__mark"><i class="fi fi-rs-bolt" aria-hidden="true"></i></span> TechnoShop</a>
+      <nav class="admin-nav">
+        <a href="catalog.html">Каталог</a>
+        <a class="is-active" href="admin-products.html">Товары</a>
+        <a href="admin-orders.html">Заказы и жалобы</a>
+        <a href="admin-auctions.html">Аукционы</a>
+      </nav>
+      <a class="btn btn--outline btn--sm" href="index.html">На сайт</a>
+    </div>
+  </header>
+
+  <main class="container admin-page">
+    <div class="page-heading">
+      <div>
+        <p class="eyebrow">Панель администратора</p>
+        <h1>Управление товарами</h1>
+        <p class="muted">Добавляйте, редактируйте и удаляйте товары каталога.</p>
+      </div>
+      <button class="btn" id="add-btn" type="button">＋ Добавить товар</button>
+    </div>
+
+    <div id="page-message" class="notice hidden" role="status"></div>
+    <div id="access-error" class="notice notice--error hidden"></div>
+
+    <section id="content">
+      <div class="filters">
+        <input class="control" id="f-search" type="search" placeholder="Поиск по названию" aria-label="Поиск по названию" style="max-width:280px">
+        <select id="f-category" class="control control--filter" aria-label="Категория"><option value="">Все категории</option></select>
+        <select id="f-manufacturer" class="control control--filter" aria-label="Производитель"><option value="">Все производители</option></select>
+        <select id="f-used" class="control control--filter" aria-label="Состояние">
+          <option value="">Новые и б/у</option><option value="false">Только новые</option><option value="true">Только б/у</option>
+        </select>
+      </div>
+
+      <div class="table-card">
+        <div class="table-heading"><h3>Каталог</h3><span class="muted" id="total">Загрузка…</span></div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Фото</th><th>Товар</th><th>Категория / бренд</th><th>Цена</th><th>Остаток</th><th>Статус</th><th>Действия</th></tr></thead>
+            <tbody id="table"><tr><td colspan="7" class="empty-cell">Загрузка товаров…</td></tr></tbody>
+          </table>
+        </div>
+        <div class="pager" id="pager"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Форма добавления / редактирования -->
+  <dialog id="product-dialog" class="prod-dialog">
+    <form id="product-form" novalidate>
+      <div class="dialog-head">
+        <div><p class="eyebrow" id="form-eyebrow">Новый товар</p><h2 id="form-title">Добавить товар</h2></div>
+        <button class="icon-close" type="button" id="form-close" aria-label="Закрыть">×</button>
+      </div>
+
+      <div id="form-error" class="notice notice--error hidden" role="alert"></div>
+
+      <div class="pf-grid">
+        <label class="field pf-wide">Название *
+          <input class="control" name="name" maxlength="255" autocomplete="off" required>
+          <span class="pf-err" data-err="name"></span>
+        </label>
+
+        <label class="field">Категория *
+          <select class="control" name="category_id" required><option value="">Выберите…</option></select>
+          <span class="pf-err" data-err="category_id"></span>
+        </label>
+        <label class="field">Производитель *
+          <select class="control" name="manufacturer_id" required><option value="">Выберите…</option></select>
+          <span class="pf-err" data-err="manufacturer_id"></span>
+        </label>
+
+        <label class="field">Цена, Br *
+          <input class="control" name="price" inputmode="decimal" placeholder="1299.90" autocomplete="off" required>
+          <span class="pf-err" data-err="price"></span>
+        </label>
+        <label class="field">Рыночная цена, Br
+          <input class="control" name="market_price" inputmode="decimal" placeholder="Необязательно" autocomplete="off">
+          <span class="pf-err" data-err="market_price"></span>
+        </label>
+
+        <label class="field">Остаток, шт.
+          <input class="control" name="quantity" type="number" min="0" max="100000" step="1" value="0">
+          <span class="pf-err" data-err="quantity"></span>
+        </label>
+        <label class="field">Год выпуска
+          <input class="control" name="year_of_issue" type="number" min="1970" step="1" placeholder="Необязательно">
+          <span class="pf-err" data-err="year_of_issue"></span>
+        </label>
+
+        <label class="field">Статус
+          <input class="control" name="status" list="status-list" maxlength="50" value="В наличии">
+          <datalist id="status-list"><option value="В наличии"><option value="Нет в наличии"><option value="Снят с продажи"></datalist>
+          <span class="pf-err" data-err="status"></span>
+        </label>
+        <label class="field">Состояние
+          <input class="control" name="state" maxlength="100" placeholder="Например, отличное">
+          <span class="pf-err" data-err="state"></span>
+        </label>
+
+        <label class="pf-check pf-wide"><input type="checkbox" name="used"> Б/у товар</label>
+
+        <label class="field pf-wide">Ссылка на изображение
+          <input class="control" name="image" maxlength="255" placeholder="https://… или img/photo.jpg">
+          <span class="pf-err" data-err="image"></span>
+          <img class="pf-preview hidden" id="img-preview" alt="Предпросмотр изображения">
+        </label>
+
+        <label class="field pf-wide">Описание
+          <textarea class="control" name="description" rows="4" maxlength="5000"></textarea>
+          <span class="pf-err" data-err="description"></span>
+        </label>
+      </div>
+
+      <p class="form-hint" id="form-hint">Поля со звёздочкой обязательны. Цена с точностью до копеек.</p>
+      <div class="dialog-actions">
+        <button class="btn btn--outline" type="button" id="form-cancel">Отмена</button>
+        <button class="btn" type="submit" id="form-submit">Сохранить</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Подтверждение удаления -->
+  <dialog id="delete-dialog" class="prod-dialog prod-dialog--sm">
+    <div class="dialog-head"><h2>Удалить товар?</h2><button class="icon-close" type="button" id="del-close" aria-label="Закрыть">×</button></div>
+    <p id="del-text"></p>
+    <p class="muted">Вместе с товаром удалятся его история цен, жалобы, аукционы и позиции в корзинах. Если товар уже есть в заказах, сервер его не удалит.</p>
+    <div id="del-error" class="notice notice--error hidden"></div>
+    <div class="dialog-actions">
+      <button class="btn btn--outline" type="button" id="del-cancel">Отмена</button>
+      <button class="btn btn--outline hidden" type="button" id="del-archive">Снять с продажи</button>
+      <button class="btn btn--danger" type="button" id="del-confirm">Удалить</button>
+    </div>
+  </dialog>
+
+  <script src="js/admin-products.js"></script>
+  <script src="js/currency.js"></script>
+</body>
+</html>
