@@ -5,6 +5,7 @@ const {
   Auction, Order, OrderItem, CartItem
 } = require('../models');
 const { authenticate, requireAdmin } = require('../middleware/auth');
+const { cancelOrder } = require('../services/orderService');
 
 // Управление магазином для администратора. Подключается как app.use('/api/admin', ...).
 // Все маршруты: нужен токен и роль admin.
@@ -201,15 +202,7 @@ router.patch('/orders/:id/status', async (req, res) => {
       if (next === order.status) throw new HttpError(409, `Заказ уже имеет статус «${next}»`);
 
       if (next === CANCELLED) {
-        const items = await OrderItem.findAll({ where: { order_id: order.id }, transaction: t });
-        const sorted = [...items].sort((a, b) => a.product_id - b.product_id); // одинаковый порядок блокировок
-        for (const it of sorted) {
-          const product = await Product.findByPk(it.product_id, { transaction: t, lock: t.LOCK.UPDATE });
-          if (product) await product.update({ quantity: product.quantity + it.quantity }, { transaction: t });
-        }
-        const vals = { status: CANCELLED };
-        if (order.payment_status === 'Оплачен') vals.payment_status = 'Возврат';
-        await order.update(vals, { transaction: t });
+        await cancelOrder(order, t); // возврат остатков и денег (services/orderService.js)
       } else {
         const from = ORDER_FLOW.indexOf(order.status);
         const to = ORDER_FLOW.indexOf(next);

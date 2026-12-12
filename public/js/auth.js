@@ -152,6 +152,31 @@
         fieldHtml(p + 'login-password', 'Пароль', 'password', 'passwordLogin', 'password', 'current-password', '••••••••') +
         '<div class="auth-alert" role="alert"></div>' +
         '<button type="submit" class="auth-btn">Войти</button>' +
+        '<p class="auth-switch"><button type="button" data-auth-forgot>Забыли пароль?</button></p>' +
+      '</form>';
+  }
+
+  function forgotFormHtml(p) {
+    return '' +
+      '<form class="auth-form" data-auth-form="forgot" novalidate>' +
+        '<p class="auth-hint">Введите email аккаунта, мы отправим код для смены пароля.</p>' +
+        fieldHtml(p + 'forgot-email', 'Email', 'email', 'email', 'email', 'email', 'you@example.com') +
+        '<div class="auth-alert" role="alert"></div>' +
+        '<button type="submit" class="auth-btn">Отправить код</button>' +
+        '<p class="auth-switch"><button type="button" data-auth-to-login>Назад ко входу</button></p>' +
+      '</form>';
+  }
+
+  function resetFormHtml(p) {
+    return '' +
+      '<form class="auth-form" data-auth-form="reset" novalidate>' +
+        '<p class="auth-hint" data-reset-hint></p>' +
+        fieldHtml(p + 'reset-code', 'Код из письма', 'text', 'code', 'code', 'one-time-code', '000000', 'auth-input--code') +
+        fieldHtml(p + 'reset-password', 'Новый пароль', 'password', 'password', 'password', 'new-password', 'Минимум 8 символов') +
+        fieldHtml(p + 'reset-password2', 'Повторите пароль', 'password', 'password2', 'password2', 'new-password', '') +
+        '<div class="auth-alert" role="alert"></div>' +
+        '<button type="submit" class="auth-btn">Сменить пароль</button>' +
+        '<p class="auth-switch"><button type="button" data-auth-to-login>Назад ко входу</button></p>' +
       '</form>';
   }
 
@@ -198,18 +223,21 @@
         setFieldError(i, '');
     });
 
-    scope.classList.toggle('is-verifying', name === 'verify');
+    scope.classList.toggle('is-verifying', name === 'verify' || name === 'forgot' || name === 'reset');
     var first = scope.querySelector('.auth-pane.is-active input');
     if (first) setTimeout(function () { first.focus(); }, 0);
     }
 
-  function ensureVerifyPane(scope) {
-    if (scope.querySelector('[data-pane="verify"]')) return;
-    var pane = document.createElement('div');
-    pane.className = 'auth-pane';
-    pane.setAttribute('data-pane', 'verify');
-    pane.innerHTML = verifyFormHtml('s-');
-    scope.appendChild(pane);
+  function ensureExtraPanes(scope) {
+    var panes = { verify: verifyFormHtml, forgot: forgotFormHtml, reset: resetFormHtml };
+    Object.keys(panes).forEach(function (name) {
+      if (scope.querySelector('[data-pane="' + name + '"]')) return;
+      var pane = document.createElement('div');
+      pane.className = 'auth-pane';
+      pane.setAttribute('data-pane', name);
+      pane.innerHTML = panes[name]('s-');
+      scope.appendChild(pane);
+    });
   }
 
   // Данные, которые нужны на шаге подтверждения (пароль только в памяти страницы)
@@ -291,6 +319,19 @@
       back.addEventListener('click', function () { showPane(scope, pending.from || 'login'); });
     }
 
+    var forgot = form.querySelector('[data-auth-forgot]');
+    if (forgot) {
+      forgot.addEventListener('click', function () {
+        var email = form.elements['email'].value.trim();
+        showPane(scope, 'forgot');
+        scope.querySelector('[data-auth-form="forgot"]').elements['email'].value = email;
+      });
+    }
+    var toLogin = form.querySelector('[data-auth-to-login]');
+    if (toLogin) {
+      toLogin.addEventListener('click', function () { showPane(scope, 'login'); });
+    }
+
     function complete(data) {
       Session.save(data.token, data.user);
       pending = { email: '', password: '', from: 'login' };
@@ -347,6 +388,36 @@
             return api('POST', '/api/login', { email: pending.email, password: pending.password });
           })
           .then(complete)
+          .catch(function (err) { showAlert(form, 'error', err.message); });
+      }
+
+      if (type === 'forgot') {
+        var fEmail = form.elements['email'].value.trim().toLowerCase();
+        promise = api('POST', '/api/password/forgot', { email: fEmail })
+          .then(function () {
+            pending = { email: fEmail, password: '', from: 'login' };
+            var resetForm = scope.querySelector('[data-auth-form="reset"]');
+            resetForm.reset();
+            resetForm.querySelector('[data-reset-hint]').textContent =
+              'Если аккаунт ' + fEmail + ' есть, на него отправлен 6-значный код. Он действует 15 минут.';
+            showPane(scope, 'reset');
+          })
+          .catch(function (err) { showAlert(form, 'error', err.message); });
+      }
+
+      if (type === 'reset') {
+        promise = api('POST', '/api/password/reset', {
+          email: pending.email,
+          code: form.elements['code'].value.trim(),
+          password: form.elements['password'].value
+        })
+          .then(function () {
+            form.reset();
+            showPane(scope, 'login');
+            var loginForm = scope.querySelector('[data-auth-form="login"]');
+            loginForm.elements['email'].value = pending.email;
+            showAlert(loginForm, 'success', 'Пароль изменён. Войдите с новым паролем.');
+          })
           .catch(function (err) { showAlert(form, 'error', err.message); });
       }
 
@@ -450,6 +521,8 @@
         '<div class="auth-pane" data-pane="login">' + loginFormHtml('m-') + '</div>' +
         '<div class="auth-pane" data-pane="register">' + registerFormHtml('m-') + '</div>' +
         '<div class="auth-pane" data-pane="verify">' + verifyFormHtml('m-') + '</div>' +
+        '<div class="auth-pane" data-pane="forgot">' + forgotFormHtml('m-') + '</div>' +
+        '<div class="auth-pane" data-pane="reset">' + resetFormHtml('m-') + '</div>' +
       '</div>';
     document.body.appendChild(modal);
     dialog = modal.querySelector('[data-auth-scope]');
@@ -512,7 +585,7 @@
 
     // отдельные страницы login.html / register.html
     qsa(document, '[data-auth-scope]').forEach(function (scope) {
-      ensureVerifyPane(scope);
+      ensureExtraPanes(scope);
       bindScope(scope, function () {
         var next = new URLSearchParams(location.search).get('next');
         location.href = /^[\w-]+\.html(\?.*)?$/.test(next || '') ? next : 'index.html';

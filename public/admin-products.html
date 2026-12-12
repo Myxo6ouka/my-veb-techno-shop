@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Управление товарами — TechnoShop</title>
+  <title>Управление магазином — TechnoShop</title>
   <link rel="stylesheet" href="css/ui-kit.css">
   <link rel="stylesheet" href="css/main.css">
   <link rel="stylesheet" href="css/admin-auctions.css">
@@ -18,7 +18,7 @@
       <a class="logo" href="index.html"><span class="logo__mark"><i class="fi fi-rs-bolt" aria-hidden="true"></i></span> TechnoShop</a>
       <nav class="admin-nav">
         <a href="catalog.html">Каталог</a>
-        <a class="is-active" href="admin-products.html">Товары</a>
+        <a class="is-active" href="admin-products.html">Управление магазином</a>
         <a href="admin-orders.html">Заказы и жалобы</a>
         <a href="admin-auctions.html">Аукционы</a>
       </nav>
@@ -30,16 +30,31 @@
     <div class="page-heading">
       <div>
         <p class="eyebrow">Панель администратора</p>
-        <h1>Управление товарами</h1>
-        <p class="muted">Добавляйте, редактируйте и удаляйте товары каталога.</p>
+        <h1>Управление магазином</h1>
+        <p class="muted">Товары, категории, производители и промокоды.</p>
       </div>
-      <button class="btn" id="add-btn" type="button">＋ Добавить товар</button>
     </div>
 
     <div id="page-message" class="notice hidden" role="status"></div>
     <div id="access-error" class="notice notice--error hidden"></div>
 
     <section id="content">
+      <div class="tabs" role="tablist" aria-label="Разделы">
+        <button class="tab is-active" id="products-tab" type="button" role="tab" aria-selected="true" aria-controls="panel-products" data-tab="products">
+          Товары <span id="products-count" class="tab-count">0</span>
+        </button>
+        <button class="tab" id="categories-tab" type="button" role="tab" aria-selected="false" aria-controls="panel-categories" data-tab="categories">
+          Категории <span id="categories-count" class="tab-count">0</span>
+        </button>
+        <button class="tab" id="manufacturers-tab" type="button" role="tab" aria-selected="false" aria-controls="panel-manufacturers" data-tab="manufacturers">
+          Производители <span id="manufacturers-count" class="tab-count">0</span>
+        </button>
+        <button class="tab" id="promo-codes-tab" type="button" role="tab" aria-selected="false" aria-controls="panel-promo-codes" data-tab="promo-codes">
+          Промокоды <span id="promo-codes-count" class="tab-count">0</span>
+        </button>
+      </div>
+
+      <section class="tab-panel is-active" id="panel-products" role="tabpanel" aria-labelledby="products-tab">
       <div class="filters">
         <input class="control" id="f-search" type="search" placeholder="Поиск по названию" aria-label="Поиск по названию" style="max-width:280px">
         <select id="f-category" class="control control--filter" aria-label="Категория"><option value="">Все категории</option></select>
@@ -50,7 +65,7 @@
       </div>
 
       <div class="table-card">
-        <div class="table-heading"><h3>Каталог</h3><span class="muted" id="total">Загрузка…</span></div>
+        <div class="table-heading"><h3>Каталог</h3><span class="muted" id="total">Загрузка…</span><button class="btn btn--sm" id="add-btn" type="button">＋ Добавить товар</button></div>
         <div class="table-wrap">
           <table>
             <thead><tr><th>Фото</th><th>Товар</th><th>Категория / бренд</th><th>Цена</th><th>Остаток</th><th>Статус</th><th>Действия</th></tr></thead>
@@ -59,6 +74,43 @@
         </div>
         <div class="pager" id="pager"></div>
       </div>
+      </section>
+
+      <section class="tab-panel" id="panel-categories" role="tabpanel" aria-labelledby="categories-tab">
+      <div class="table-card" data-section="categories">
+        <div class="table-heading"><h3>Категории</h3><button class="btn btn--sm" type="button" data-add="categories">＋ Добавить</button></div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Фото</th><th>Название</th><th>Описание</th><th>Действия</th></tr></thead>
+            <tbody id="table-categories"><tr><td class="empty-cell" colspan="4">Загрузка…</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+      </section>
+
+      <section class="tab-panel" id="panel-manufacturers" role="tabpanel" aria-labelledby="manufacturers-tab">
+      <div class="table-card" data-section="manufacturers">
+        <div class="table-heading"><h3>Производители</h3><button class="btn btn--sm" type="button" data-add="manufacturers">＋ Добавить</button></div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Название</th><th>Действия</th></tr></thead>
+            <tbody id="table-manufacturers"><tr><td class="empty-cell" colspan="2">Загрузка…</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+      </section>
+
+      <section class="tab-panel" id="panel-promo-codes" role="tabpanel" aria-labelledby="promo-codes-tab">
+      <div class="table-card" data-section="promo-codes">
+        <div class="table-heading"><h3>Промокоды</h3><button class="btn btn--sm" type="button" data-add="promo-codes">＋ Добавить</button></div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Код</th><th>Скидка</th><th>Действует до</th><th>Осталось использований</th><th>Действия</th></tr></thead>
+            <tbody id="table-promo-codes"><tr><td class="empty-cell" colspan="5">Загрузка…</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+      </section>
     </section>
   </main>
 
@@ -123,6 +175,11 @@
           <img class="pf-preview hidden" id="img-preview" alt="Предпросмотр изображения">
         </label>
 
+        <label class="field pf-wide">Или загрузите файл (JPG, PNG, WEBP до 3 МБ)
+          <input class="control" id="image-file" type="file" accept="image/jpeg,image/png,image/webp">
+          <span class="pf-err" id="upload-status" role="status"></span>
+        </label>
+
         <label class="field pf-wide">Описание
           <textarea class="control" name="description" rows="4" maxlength="5000"></textarea>
           <span class="pf-err" data-err="description"></span>
@@ -150,7 +207,24 @@
     </div>
   </dialog>
 
+  <dialog id="dir-dialog" class="prod-dialog prod-dialog--sm">
+    <form id="dir-form" novalidate>
+      <div class="dialog-head">
+        <h2 id="dir-title">Добавить</h2>
+        <button class="icon-close" type="button" data-close aria-label="Закрыть">×</button>
+      </div>
+      <div id="dir-error" class="notice notice--error hidden" role="alert"></div>
+      <div class="pf-grid" id="dir-fields"></div>
+      <div class="dialog-actions">
+        <button class="btn btn--outline" type="button" data-close>Отмена</button>
+        <button class="btn" type="submit" id="dir-submit">Сохранить</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="js/admin-upload.js"></script>
   <script src="js/admin-products.js"></script>
+  <script src="js/admin-directories.js"></script>
   <script src="js/currency.js"></script>
 </body>
 </html>

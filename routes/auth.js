@@ -2,7 +2,7 @@ const express = require('express');
 const bcrypt = require('bcryptjs');
 const crypto = require('crypto');
 const { User } = require('../models');
-const { sendConfirmationCode } = require('../utils/mailer');
+const { sendConfirmationCode, sendResetCode } = require('../utils/mailer');
 const { signToken } = require('../utils/token');
 const { authenticate } = require('../middleware/auth');
 
@@ -143,6 +143,73 @@ router.post('/register/resend', async (req, res) => {
     return res.json({ message: 'Если регистрация ожидает подтверждения, новый код отправлен' });
   } catch (err) {
     console.error('Ошибка повторной отправки:', err);
+    return res.status(500).json({ message: 'Ошибка сервера. Попробуйте позже' });
+  }
+});
+
+// ---------- Восстановление пароля ----------
+// Коды хранятся в памяти сервера: после перезапуска нужно запросить новый.
+const RESET_TTL_MS = 15 * 60 * 1000;
+const RESET_PAUSE_MS = 60 * 1000;
+const resetCodes = new Map(); // email -> { code, created, attempts }
+
+// POST /api/password/forgot  { email }
+router.post('/password/forgot', async (req, res) => {
+  try {
+    const email = normalizeEmail(req.body.email);
+    if (!EMAIL_RE.test(email)) {
+      return res.status(400).json({ message: 'Некорректный email' });
+    }
+
+    const user = await User.findOne({ where: { email } });
+    const previous = resetCodes.get(email);
+    if (user && !user.confirmation_code && (!previous || Date.now() - previous.created > RESET_PAUSE_MS)) {
+      const code = generateCode();
+      resetCodes.set(email, { code, created: Date.now(), attempts: 0 });
+      // не ждём отправку: по времени ответа нельзя понять, есть ли такой email
+      sendResetCode(email, code).catch((err) => console.error('Ошибка отправки письма:', err));
+    }
+
+    return res.json({ message: 'Если такой аккаунт есть, код отправлен на email' });
+  } catch (err) {
+    console.error('Ошибка восстановления пароля:', err);
+    return res.status(500).json({ message: 'Ошибка сервера. Попробуйте позже' });
+  }
+});
+
+// POST /api/password/reset  { email, code, password }
+router.post('/password/reset', async (req, res) => {
+  try {
+    const email = normalizeEmail(req.body.email);
+    const code = String(req.body.code || '').trim();
+    const password = String(req.body.password || '');
+
+    if (!EMAIL_RE.test(email) || !/^\d{6}$/.test(code)) {
+      return res.status(400).json({ message: 'Укажите email и 6-значный код' });
+    }
+    if (password.length < 8) {
+      return res.status(400).json({ message: 'Пароль должен быть не короче 8 символов' });
+    }
+
+    const item = resetCodes.get(email);
+    if (!item || Date.now() - item.created > RESET_TTL_MS || item.attempts >= MAX_ATTEMPTS) {
+      return res.status(400).json({ message: 'Код недействителен. Запросите новый' });
+    }
+    if (item.code !== code) {
+      item.attempts += 1;
+      return res.status(400).json({ message: 'Неверный код' });
+    }
+
+    resetCodes.delete(email); // код одноразовый
+    const user = await User.findOne({ where: { email } });
+    if (!user) return res.status(400).json({ message: 'Код недействителен. Запросите новый' });
+
+    await user.update({ password: await bcrypt.hash(password, 10) });
+    loginLimiter.reset(email);
+
+    return res.json({ message: 'Пароль изменён' });
+  } catch (err) {
+    console.error('Ошибка смены пароля:', err);
     return res.status(500).json({ message: 'Ошибка сервера. Попробуйте позже' });
   }
 });

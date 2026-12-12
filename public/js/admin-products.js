@@ -80,8 +80,12 @@
     return Promise.all([request('GET', '/api/categories'), request('GET', '/api/manufacturers')]).then(function (r) {
       state.categories = r[0] || [];
       state.manufacturers = r[1] || [];
+      var category = $('f-category').value;
+      var manufacturer = $('f-manufacturer').value;
       $('f-category').innerHTML = optionsHtml(state.categories, 'Все категории');
       $('f-manufacturer').innerHTML = optionsHtml(state.manufacturers, 'Все производители');
+      $('f-category').value = category;
+      $('f-manufacturer').value = manufacturer;
       var f = $('product-form');
       f.category_id.innerHTML = optionsHtml(state.categories, 'Выберите…');
       f.manufacturer_id.innerHTML = optionsHtml(state.manufacturers, 'Выберите…');
@@ -116,6 +120,7 @@
 
   function renderTable() {
     $('total').textContent = 'Найдено: ' + state.total;
+    $('products-count').textContent = state.total;
     $('table').innerHTML = state.products.length ? state.products.map(function (p) {
       var qty = p.quantity > 0 ? p.quantity : '<span class="low">0</span>';
       return '<tr>' +
@@ -171,6 +176,7 @@
     var f = $('product-form');
     f.reset();
     clearErrors();
+    $('upload-status').textContent = '';
     $('form-eyebrow').textContent = product ? 'Товар №' + product.id : 'Новый товар';
     $('form-title').textContent = product ? 'Редактировать товар' : 'Добавить товар';
     $('form-submit').textContent = product ? 'Сохранить изменения' : 'Добавить товар';
@@ -339,11 +345,25 @@
   function byId(id) { return state.products.filter(function (p) { return p.id === Number(id); })[0]; }
 
   function bind() {
+    document.addEventListener('refs:changed', function () { loadRefs().then(loadProducts).catch(onError); });
     $('add-btn').onclick = function () { openForm(null); };
     $('product-form').addEventListener('submit', submitForm);
     $('form-close').onclick = closeForm;
     $('form-cancel').onclick = closeForm;
     $('product-form').image.addEventListener('input', updatePreview);
+    $('image-file').addEventListener('change', function () {
+      var file = this.files[0];
+      if (!file) return;
+      $('form-submit').disabled = true;
+      $('upload-status').textContent = 'Загружаем…';
+      window.TechnoUpload(file).then(function (url) {
+        $('product-form').image.value = url;
+        setErr('image', '');
+        updatePreview();
+        $('upload-status').textContent = 'Файл загружен. Нажмите «Сохранить».';
+      }).catch(function (err) { $('upload-status').textContent = err.message; })
+        .then(function () { $('form-submit').disabled = false; });
+    });
     $('img-preview').addEventListener('error', function () { this.classList.add('hidden'); });
     $('product-form').addEventListener('input', function (e) {
       if (e.target.classList && e.target.classList.contains('is-invalid')) setErr(e.target.name, '');

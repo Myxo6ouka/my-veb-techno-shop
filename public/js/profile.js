@@ -150,6 +150,9 @@
       trackHtml(o) +
       '<button class="btn btn--outline btn--sm" type="button" data-order="' + o.id + '" aria-expanded="' + open + '">' +
       (open ? 'Свернуть' : 'Подробнее') + '</button>' +
+      (o.status === 'Новый' || o.status === 'Принят'
+        ? ' <button class="btn btn--outline btn--sm" type="button" data-cancel="' + o.id + '">Отменить заказ</button>'
+        : '') +
       (open ? '<div class="order-details">' + detailsHtml(o.id) + '</div>' : '') +
       '</article>';
   }
@@ -214,6 +217,26 @@
       if (session !== state.session) return;
       state.loading = false;
       $('orders-loading').classList.add('hidden');
+    });
+  }
+
+  /* ---------- Отмена заказа ---------- */
+  function cancelOrder(button) {
+    var id = Number(button.getAttribute('data-cancel'));
+    if (!window.confirm('Отменить заказ #' + id + '? Вернуть его будет нельзя.')) return;
+    var session = state.session;
+    button.disabled = true;
+    api('/api/orders/' + id + '/cancel', { method: 'POST' }).then(function (order) {
+      if (session !== state.session) return;
+      state.details[id] = order;
+      state.orders.forEach(function (o) {
+        if (o.id === id) { o.status = order.status; o.payment_status = order.payment_status; }
+      });
+      showError('');
+      render();
+    }).catch(function (err) {
+      button.disabled = false;
+      if (session === state.session && err.status !== 401) showError(err.message);
     });
   }
 
@@ -330,6 +353,8 @@
   }
 
   $('orders-list').addEventListener('click', function (event) {
+    var cancel = event.target.closest('[data-cancel]');
+    if (cancel) return cancelOrder(cancel);
     var btn = event.target.closest('[data-order]');
     if (!btn) return;
     var id = Number(btn.getAttribute('data-order'));

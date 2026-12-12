@@ -40,9 +40,9 @@ INSERT INTO users (id, email, password, confirmation_code, role) VALUES
 
 -- Категории
 INSERT INTO categories (id, name, image, description) VALUES
-(1, 'Ноутбуки', 'https/image/ноутбуки', 'Портативные компьютеры для работы и игр'),
-(2, 'Смартфоны', 'https/image/смартфоны', 'Мобильные телефоны и аксессуары'),
-(3, 'Комплектующие', 'https/image/комплектующие', 'Железо для сборки ПК');
+(1, 'Ноутбуки', 'img/catalog/laptops.svg', 'Портативные компьютеры для работы и игр'),
+(2, 'Смартфоны', 'img/catalog/smartphones.svg', 'Мобильные телефоны и аксессуары'),
+(3, 'Комплектующие', 'img/catalog/components.svg', 'Железо для сборки ПК');
 
 -- Производители
 INSERT INTO manufacturers (id, name) VALUES
@@ -55,11 +55,11 @@ INSERT INTO products (id, category_id, manufacturer_id, name, description,
                         price, market_price, year_of_issue, state, image, 
                         quantity, probability_of_failure, status, remaining_service_life, used) VALUES
 (1, 1, 1, 'Ноутбук ASUS ROG Strix G16', 'Мощный игровой ноутбук с RTX 4070', 
-4999.99, 5500.00, 2023, 'Новый', 'https/image/НоутбукASUSROGStrixG16', 10, 1.00, 'В наличии', 99, 0),
+4999.99, 5500.00, 2023, 'Новый', 'img/catalog/laptop-1.svg', 10, 1.00, 'В наличии', 99, 0),
 (2, 2, 2, 'Смартфон Apple iPhone 15 Pro', 'Титановый корпус, чип A17 Pro', 
-4200.00, 4300.00, 2023, 'Новый', 'https/image/СмартфонAppleiPhone15Pro', 10, 1.00, 'В наличии', 99, 0),
+4200.00, 4300.00, 2023, 'Новый', 'img/catalog/phone-1.svg', 10, 1.00, 'В наличии', 99, 0),
 (3, 2, 3, 'Смартфон Samsung Galaxy S24', 'Флагман на базе AI технологий', 
-1600.00, 1600.00, 2024, 'Новый', 'https/image/СмартфонSamsungGalaxyS24', 10, 1.00, 'В наличии', 99, 0);
+1600.00, 1600.00, 2024, 'Новый', 'img/catalog/phone-2.svg', 10, 1.00, 'В наличии', 99, 0);
 
 -- История цен
 INSERT INTO price_history (id, product_id, old_price, new_price, reason, changed_at) VALUES

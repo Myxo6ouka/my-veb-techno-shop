@@ -5,6 +5,7 @@ const authRoutes = require('./routes/auth');
 const profileRoutes = require('./routes/profile');
 const adminRoutes = require('./routes/admin');
 const adminShopRoutes = require('./routes/admin-shop');
+const adminCatalogRoutes = require('./routes/admin-catalog');
 const catalogRoutes = require('./routes/catalog');
 const cartRoutes = require('./routes/cart');
 const orderRoutes = require('./routes/orders');
@@ -34,6 +35,9 @@ app.use('/api/admin', adminRoutes);
 
 // Управление магазином (админ): /api/admin/orders, /api/admin/complaints, /api/admin/products
 app.use('/api/admin', adminShopRoutes);
+
+// Справочники и загрузка картинок (админ): /api/admin/categories, /manufacturers, /promo-codes, /uploads
+app.use('/api/admin', adminCatalogRoutes);
 
 // Каталог: /api/categories, /api/manufacturers, /api/products, /api/products/:id
 app.use('/api', catalogRoutes);

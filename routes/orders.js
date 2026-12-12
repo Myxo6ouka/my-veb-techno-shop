@@ -2,6 +2,7 @@ const crypto = require('crypto');
 const express = require('express');
 const { sequelize, Cart, CartItem, Product, PromoCode, Order, OrderItem } = require('../models');
 const { authenticate, requireAdmin } = require('../middleware/auth');
+const { cancelOrder, CANCELLED } = require('../services/orderService');
 
 const router = express.Router();
 
@@ -317,6 +318,7 @@ router.post('/:id/pay', async (req, res) => {
       // заказ блокируется: два одновременных платежа не пройдут оба
       const order = await Order.findOne({ where: { id, user_id: req.user.id }, transaction: t, lock: t.LOCK.UPDATE });
       if (!order) throw new HttpError(404, 'Заказ не найден');
+      if (order.status === CANCELLED) throw new HttpError(409, 'Заказ отменён, оплатить его нельзя');
       if (order.payment_status === PAYMENT.PAID) throw new HttpError(409, 'Заказ уже оплачен');
       if (method === METHOD.CASH && order.payment_status === PAYMENT.ON_RECEIPT) {
         throw new HttpError(409, 'Для этого заказа уже выбрана оплата при получении');
@@ -342,6 +344,29 @@ router.post('/:id/pay', async (req, res) => {
     res.json(result);
   } catch (err) {
     fail(res, err, 'оплата заказа');
+  }
+});
+
+// ---------- POST /api/orders/:id/cancel ----------
+// Покупатель отменяет свой заказ, пока его не начали собирать («Новый» или «Принят»)
+router.post('/:id/cancel', async (req, res) => {
+  try {
+    const id = toPositiveInt(req.params.id);
+    if (!id) throw new HttpError(400, 'Некорректный id заказа');
+
+    const view = await sequelize.transaction(async (t) => {
+      const order = await Order.findOne({ where: { id, user_id: req.user.id }, transaction: t, lock: t.LOCK.UPDATE });
+      if (!order) throw new HttpError(404, 'Заказ не найден');
+      if (order.status !== STATUS.NEW && order.status !== STATUS.ACCEPTED) {
+        throw new HttpError(409, `Заказ в статусе «${order.status}» отменить уже нельзя`);
+      }
+      await cancelOrder(order, t);
+      return orderView(order, t);
+    });
+
+    res.json(view);
+  } catch (err) {
+    fail(res, err, 'отмена заказа');
   }
 });
 

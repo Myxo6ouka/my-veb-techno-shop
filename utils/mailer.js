@@ -13,19 +13,25 @@ const transporter = smtpConfigured
 
 // Отправка кода подтверждения.
 // Если SMTP не настроен в .env, код просто выводится в консоль (режим разработки).
-async function sendConfirmationCode(email, code) {
+async function sendCode(email, code, subject, label) {
   if (!transporter) {
-    console.log(`[DEV] Код подтверждения для ${email}: ${code}`);
+    console.log(`[DEV] ${label} для ${email}: ${code}`);
     return;
   }
 
   await transporter.sendMail({
     from: process.env.MAIL_FROM || process.env.SMTP_USER,
     to: email,
-    subject: 'Код подтверждения регистрации',
-    text: `Ваш код подтверждения: ${code}`,
-    html: `<p>Ваш код подтверждения:</p><h2 style="letter-spacing:4px">${code}</h2>`
+    subject,
+    text: `${label}: ${code}`,
+    html: `<p>${label}:</p><h2 style="letter-spacing:4px">${code}</h2>`
   });
 }
 
-module.exports = { sendConfirmationCode };
+const sendConfirmationCode = (email, code) =>
+  sendCode(email, code, 'Код подтверждения регистрации', 'Код подтверждения');
+
+const sendResetCode = (email, code) =>
+  sendCode(email, code, 'Восстановление пароля', 'Код для смены пароля');
+
+module.exports = { sendConfirmationCode, sendResetCode };

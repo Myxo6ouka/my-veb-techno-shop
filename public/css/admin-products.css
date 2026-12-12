@@ -34,3 +34,7 @@
   .pf-grid { grid-template-columns: 1fr; }
   .prod-dialog { padding: 16px; }
 }
+/* вкладки «Управления магазином» и кнопка в заголовке таблицы */
+.tabs { flex-wrap: wrap; }
+.table-heading { gap: 12px; flex-wrap: wrap; }
+#panel-products #add-btn { margin-left: auto; }
