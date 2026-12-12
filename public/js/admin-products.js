@@ -296,6 +296,10 @@
     $('del-error').classList.add('hidden');
     $('del-archive').classList.add('hidden');
     $('del-confirm').disabled = false;
+    $('del-confirm').classList.remove('hidden');
+    $('del-text').classList.remove('hidden');
+    $('del-text').nextElementSibling.classList.remove('hidden');
+    $('del-archive').classList.add('btn--outline');
     $('delete-dialog').showModal();
   }
   function doDelete() {
@@ -309,8 +313,13 @@
       if (err.status === 401 || err.status === 403) { $('delete-dialog').close(); return onError(err); }
       $('del-error').textContent = err.message;
       $('del-error').classList.remove('hidden');
-      // 409: товар есть в заказах -> предлагаем снять с продажи
-      if (err.status === 409) $('del-archive').classList.remove('hidden');
+      // 409: товар есть в заказах -> удалить нельзя, оставляем только «Снять с продажи»
+      if (err.status === 409) {
+        $('del-confirm').classList.add('hidden');
+        $('del-text').classList.add('hidden');
+        $('del-text').nextElementSibling.classList.add('hidden');
+        $('del-archive').classList.remove('hidden', 'btn--outline');
+      }
       $('del-confirm').disabled = false;
     });
   }

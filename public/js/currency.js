@@ -11,6 +11,14 @@
   function fix(node) {
     var parent = node.parentNode;
     if (!parent || /^(SCRIPT|STYLE|OPTION|TEXTAREA|TITLE)$/.test(parent.nodeName)) return;
+    if (!RE.test(node.nodeValue)) return;
+    // во flex/grid-блоке каждый кусок текста встаёт отдельной строкой, поэтому держим подпись вместе
+    if (/flex|grid/.test(getComputedStyle(parent).display)) {
+      var line = document.createElement('span');
+      parent.insertBefore(line, node);
+      line.appendChild(node);
+      parent = line;
+    }
     var match;
     while ((match = RE.exec(node.nodeValue))) {
       var rest = node.splitText(match.index + match[1].length);

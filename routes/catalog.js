@@ -94,6 +94,9 @@ router.get('/manufacturers', async (req, res) => {
   }
 });
 
+// Условие «товар не снят с продажи» (пустой статус тоже считается обычным товаром)
+const ON_SALE = { [Op.or]: [{ [Op.is]: null }, { [Op.ne]: 'Снят с продажи' }] };
+
 // ---------- GET /api/products ----------
 // Список товаров с поиском, фильтрами, сортировкой и постраничным выводом.
 // Параметры (все необязательные):
@@ -110,7 +113,8 @@ router.get('/manufacturers', async (req, res) => {
 router.get('/products', async (req, res) => {
   try {
     const q = req.query;
-    const where = {};
+    // снятые с продажи товары покупателям не показываем
+    const where = { status: ON_SALE };
 
     // поиск по названию
     if (has(q.search)) {
@@ -246,7 +250,7 @@ router.get('/suggest', async (req, res) => {
     if (!q) return res.json([]);
     const limit = Math.min(toPositiveInt(req.query.limit) || 6, 10);
 
-    const rows = await Product.findAll({ attributes: ['id', 'name', 'price', 'image'], raw: true });
+    const rows = await Product.findAll({ where: { status: ON_SALE }, attributes: ['id', 'name', 'price', 'image'], raw: true });
     const maxDist = q.length >= 6 ? 2 : q.length >= 3 ? 1 : 0;   // сколько опечаток допускаем
     const scored = [];
 

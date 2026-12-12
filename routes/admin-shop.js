@@ -511,7 +511,7 @@ router.delete('/products/:id', async (req, res) => {
 
       const inOrders = await OrderItem.findOne({ where: { product_id: id }, transaction: t });
       if (inOrders) {
-        throw new HttpError(409, 'Товар есть в заказах, удалить его нельзя. Поставьте quantity 0 и status "Снят с продажи" через PATCH');
+        throw new HttpError(409, 'Этот товар есть в заказах, поэтому удалить его нельзя. Снимите его с продажи: он пропадёт из каталога, а история заказов сохранится.');
       }
 
       await CartItem.destroy({ where: { product_id: id }, transaction: t });

@@ -6,7 +6,7 @@
   var user = null;
   try { user = JSON.parse(localStorage.getItem(USER_KEY) || 'null'); } catch (_) {}
   var $ = function (id) { return document.getElementById(id); };
-  var state = { auctions: [], products: [], complaints: [], editingId: null };
+  var state = { auctions: [], products: [], editingId: null };
 
   function esc(v) { return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) { return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]); }); }
   function money(v) { return Number(v || 0).toLocaleString('ru-RU', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' Br'; }
@@ -22,7 +22,7 @@
     if (!token || !user || user.role !== 'admin') {
       $('access-error').textContent = 'Доступ закрыт. Войдите под учётной записью администратора.';
       $('access-error').classList.remove('hidden');
-      document.querySelectorAll('.tabs,.tab-panel,#reload-btn').forEach(function (el) { el.classList.add('hidden'); });
+      document.querySelectorAll('#panel-auctions,#reload-btn').forEach(function (el) { el.classList.add('hidden'); });
       return false;
     }
     return true;
@@ -42,14 +42,7 @@
       renderAuctions();
     });
   }
-  function loadComplaints() {
-    return request('GET', '/api/admin/complaints?limit=100').then(function (data) {
-      state.complaints = data.complaints || [];
-      renderComplaints();
-    });
-  }
   function renderAuctions() {
-    $('auction-count').textContent = state.auctions.length;
     $('auction-total').textContent = 'Найдено: ' + state.auctions.length;
     var rows = state.auctions;
     $('auction-table').innerHTML = rows.length ? rows.map(function (a) {
@@ -60,15 +53,8 @@
       return '<tr><td>#' + a.id + '</td><td class="product-cell">' + esc(a.product && a.product.name || ('Товар #' + (a.product && a.product.id || ''))) + '<span class="sub-cell">ID товара: ' + (a.product && a.product.id || '—') + '</span></td><td>' + money(a.start_price) + '</td><td class="price-strong">' + money(a.current_price) + '</td><td>' + money(a.min_price) + '</td><td>' + money(a.price_step) + ' / ' + esc(a.interval_minutes) + ' мин.</td><td><span class="status status--' + statusClass + '">' + esc(a.status) + '</span></td><td>' + actions + '</td></tr>';
     }).join('') : '<tr><td colspan="8" class="empty-cell">Аукционы не найдены.</td></tr>';
   }
-  function renderComplaints() {
-    $('complaint-count').textContent = state.complaints.length;
-    $('complaint-total').textContent = 'Необработанных: ' + state.complaints.length;
-    $('complaint-table').innerHTML = state.complaints.length ? state.complaints.map(function (c) {
-      return '<tr><td>#' + c.id + '</td><td class="product-cell">' + esc(c.product && c.product.name) + '<span class="sub-cell">ID товара: ' + esc(c.product && c.product.id) + '</span></td><td>' + money(c.product && c.product.price) + '</td><td>' + (c.product && c.product.market_price != null ? money(c.product.market_price) : 'Не указана') + '</td><td>' + esc(c.user && c.user.email || 'Пользователь удалён') + '</td><td>' + date(c.created_at) + '</td><td><button class="small-btn small-btn--danger" data-delete-complaint="' + c.id + '">Отклонить</button></td></tr>';
-    }).join('') : '<tr><td colspan="7" class="empty-cell">Новых жалоб нет.</td></tr>';
-  }
   function refresh() {
-    return Promise.all([loadProducts(), loadAuctions(), loadComplaints()]).catch(function (err) { showMessage(err.message, true); });
+    return Promise.all([loadProducts(), loadAuctions()]).catch(function (err) { showMessage(err.message, true); });
   }
   $('product-select').addEventListener('change', function () {
     var option = this.options[this.selectedIndex];
@@ -109,65 +95,6 @@
   function closeDialog() { $('edit-dialog').close(); }
   $('close-dialog').addEventListener('click', closeDialog);
   $('cancel-edit').addEventListener('click', closeDialog);
-  $('complaint-table').addEventListener('click', function (e) {
-    var btn = e.target.closest('[data-delete-complaint]');
-    if (!btn || !window.confirm('Отклонить жалобу №' + btn.dataset.deleteComplaint + '?')) return;
-    request('DELETE', '/api/admin/complaints/' + btn.dataset.deleteComplaint).then(function () { showMessage('Жалоба отклонена.'); return loadComplaints(); }).catch(function (err) { showMessage(err.message, true); });
-  });
-  
-  // Переключение вкладок «Аукционы» и «Жалобы»
-  var tabs = Array.from(document.querySelectorAll('[data-tab]'));
-
-  function activateTab(activeTab) {
-    tabs.forEach(function (tab) {
-      var isActive = tab === activeTab;
-
-      // Изменяем внешний вид вкладки
-      tab.classList.toggle('is-active', isActive);
-
-      // Обновляем ARIA
-      tab.setAttribute('aria-selected', String(isActive));
-      tab.setAttribute('tabindex', isActive ? '0' : '-1');
-
-      // Показываем нужную секцию
-      var panel = $('panel-' + tab.dataset.tab);
-
-      if (panel) {
-        panel.classList.toggle('is-active', isActive);
-      }
-    });
-  }
-
-  // Переключение нажатием мыши
-  tabs.forEach(function (tab) {
-    tab.addEventListener('click', function () {
-      activateTab(tab);
-    });
-
-    // Переключение клавишами клавиатуры
-    tab.addEventListener('keydown', function (e) {
-      var index = tabs.indexOf(tab);
-      var nextIndex = index;
-
-      if (e.key === 'ArrowRight') {
-        nextIndex = (index + 1) % tabs.length;
-      } else if (e.key === 'ArrowLeft') {
-        nextIndex = (index - 1 + tabs.length) % tabs.length;
-      } else if (e.key === 'Home') {
-        nextIndex = 0;
-      } else if (e.key === 'End') {
-        nextIndex = tabs.length - 1;
-      } else {
-        return;
-      }
-
-      e.preventDefault();
-
-      tabs[nextIndex].focus();
-      activateTab(tabs[nextIndex]);
-    });
-  });
-
   $('auction-filter').addEventListener('change', function () { loadAuctions().catch(function (err) { showMessage(err.message, true); }); });
   $('reload-btn').addEventListener('click', refresh);
   if (checkAccess()) refresh();
