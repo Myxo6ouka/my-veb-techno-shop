@@ -53,6 +53,7 @@ function promoProblem(promo) {
 
 // Можно ли держать в корзине столько штук товара
 function checkStock(product, wanted, alreadyInCart = 0) {
+  if (product.status === 'Снят с продажи') throw new HttpError(409, 'Товар снят с продажи');
   const limit = Math.min(product.quantity, MAX_QUANTITY);
   if (limit <= 0) throw new HttpError(409, 'Товара нет в наличии');
   if (wanted > limit) {
@@ -111,8 +112,9 @@ async function buildCart(cart, t) {
       unit_price: money(unit),
       quantity: row.quantity,
       line_total: money(line),
-      stock: product.quantity,                    // сколько есть на складе
-      available: product.quantity >= row.quantity // false, если на складе стало меньше, чем в корзине
+      // снятый с продажи товар показываем как отсутствующий
+      stock: product.status === 'Снят с продажи' ? 0 : product.quantity,
+      available: product.status !== 'Снят с продажи' && product.quantity >= row.quantity
     });
   }
 

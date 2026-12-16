@@ -336,7 +336,24 @@
     api(CART_API).then(function (cart) {
       $('cart-loading').classList.add('hidden');
       state.cart = cart;
-      render();
+      var payId = new URLSearchParams(location.search).get('pay');
+      if (!/^\d+$/.test(payId || '')) { render(); return; }
+      // пришли по ссылке «Оплатить»: открываем оплату уже созданного заказа
+      history.replaceState(null, '', 'cart.html');
+      return api(ORDERS_API + '/' + payId).then(function (order) {
+        setCount(cart);
+        if (order.status === 'Отменён' || order.payment_status !== 'Ожидает оплаты') {
+          render();
+          showMessage('Заказ №' + order.id + ' не требует оплаты.');
+          return;
+        }
+        state.order = order;
+        $('payment-error').textContent = '';
+        setStep('payment');
+      }, function (err) {
+        render();
+        showError(err);
+      });
     }).catch(function (err) {
       $('cart-loading').classList.add('hidden');
       if (err.status === 401) { showAuth(); return; }

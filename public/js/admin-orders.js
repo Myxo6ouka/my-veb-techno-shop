@@ -197,6 +197,9 @@
         '<div class="sec-title">Состав заказа</div><table class="items">' + items + '</table>' +
         (Number(o.discount_amount) > 0 ? '<div class="total-row"><span class="muted">Скидка (промокод)</span><span>−' + money(o.discount_amount) + '</span></div>' : '') +
         '<div class="total-row"><span>Итого</span><span>' + money(o.total_amount) + '</span></div>' +
+        (o.payment_status === 'Оплата при получении' && o.status !== CANCELLED
+          ? '<div class="drawer-actions"><button class="btn" data-cash="' + o.id + '">Наличные получены</button></div>'
+          : '') +
         (next.length
           ? '<div class="drawer-actions">' +
             (main ? '<button class="btn" data-set="' + esc(main) + '" data-id="' + o.id + '">→ ' + esc(main) + '</button>' : '') +
@@ -288,6 +291,16 @@
     document.addEventListener('click', function (e) {
       var open = e.target.closest('[data-open]');
       if (open) return openOrder(Number(open.dataset.open));
+      var cash = e.target.closest('[data-cash]');
+      if (cash) {
+        cash.disabled = true;
+        var cashId = Number(cash.dataset.cash);
+        return request('POST', '/api/orders/' + cashId + '/confirm-cash')
+          .then(function () {
+            showMessage('Заказ №' + cashId + ': оплата получена.');
+            return Promise.all([loadOrders(), openOrder(cashId)]);
+          }).catch(onError);
+      }
       var set = e.target.closest('[data-set]');
       if (set) return changeStatus(Number(set.dataset.id), set.dataset.set);
       var rej = e.target.closest('[data-reject]');

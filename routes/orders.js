@@ -193,6 +193,9 @@ router.post('/', async (req, res) => {
       for (const row of sorted) {
         const product = await Product.findByPk(row.product_id, { transaction: t, lock: t.LOCK.UPDATE });
         if (!product) throw new HttpError(409, 'Один из товаров корзины удалён из каталога. Уберите его из корзины');
+        if (product.status === 'Снят с продажи') {
+          throw new HttpError(409, `Товар «${product.name}» снят с продажи. Уберите его из корзины`);
+        }
         if (product.quantity < row.quantity) {
           throw new HttpError(
             409,

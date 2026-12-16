@@ -19,6 +19,11 @@ const PORT = process.env.PORT || 3000;
 
 // Мидлвар для работы с JSON
 app.use(express.json());
+// Запрос без тела не должен ронять обработчики (в Express 5 req.body тогда undefined)
+app.use((req, res, next) => {
+    if (req.body === undefined) req.body = {};
+    next();
+});
 
 // Раздаем статические файлы из папки public (где лежит index.html)
 app.use(express.static(path.join(__dirname, 'public')));
@@ -61,6 +66,14 @@ app.use('/api', resourceRoutes);
 // (этот обработчик должен стоять ПОСЛЕ всех маршрутов API)
 app.use('/api', (req, res) => {
     res.status(404).json({ message: 'Маршрут не найден' });
+});
+
+// Ошибки разбора запроса (битый JSON, слишком большое тело) тоже отвечают JSON
+app.use((err, req, res, next) => {
+    if (err.type === 'entity.parse.failed') return res.status(400).json({ message: 'Некорректный JSON в запросе' });
+    if (err.type === 'entity.too.large') return res.status(413).json({ message: 'Слишком большой запрос' });
+    console.error('Необработанная ошибка:', err);
+    res.status(500).json({ message: 'Ошибка сервера. Попробуйте позже' });
 });
 
 // Обработка главного маршрута (отдаем index.html)

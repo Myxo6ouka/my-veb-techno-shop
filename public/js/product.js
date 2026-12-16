@@ -166,6 +166,7 @@
       return;
     }
     S.product = pr.data;
+    if (S.product.status === 'Снят с продажи') { S.product.quantity = 0; }
     S.auction = null;
     S.resource = null;
     S.resourceError = '';
@@ -297,7 +298,10 @@
 
     let next;
     if (a.at_min_price || a.next_drop_in_seconds == null) {
-      next = '<p class="auction__min">Достигнута минимальная цена: дешевле уже не будет.</p>';
+      next = '<p class="auction__min">Достигнута минимальная цена: дешевле уже не будет.</p>' +
+        (a.close_in_seconds == null ? ''
+          : '<p class="auction__next">Аукцион закроется через</p>' +
+            '<div class="auction__timer" id="auc-timer">' + clock(a.close_in_seconds) + '</div>');
     } else {
       next = '<p class="auction__next">Следующее снижение (−' + formatPrice(a.price_step) + ') через</p>' +
         '<div class="auction__timer" id="auc-timer" aria-live="off">' + clock(Math.max(0, a.next_drop_in_seconds)) + '</div>';
@@ -392,9 +396,15 @@
   function startTicker() {
     stopTicker();
     const a = S.auction;
-    if (!a || a.next_drop_in_seconds == null || a.at_min_price) { return; }
-    S.endsAt = Date.now() + Math.max(1, a.next_drop_in_seconds) * 1000;
+    const seconds = a ? secondsLeft(a) : null;
+    if (seconds == null) { return; }
+    S.endsAt = Date.now() + Math.max(1, seconds) * 1000;
     S.timer = setInterval(tick, 1000);
+  }
+
+  // До следующего события: снижения цены или закрытия аукциона на минимальной цене
+  function secondsLeft(a) {
+    return a.at_min_price ? a.close_in_seconds : a.next_drop_in_seconds;
   }
 
   function stopTicker() {
@@ -433,8 +443,8 @@
     }
     const dropped = Number(a.current_price) < Number(S.auction.current_price);
     S.auction = a;
-    if (a.next_drop_in_seconds != null && !a.at_min_price) {
-      S.endsAt = Date.now() + Math.max(1, a.next_drop_in_seconds) * 1000;
+    if (secondsLeft(a) != null) {
+      S.endsAt = Date.now() + Math.max(1, secondsLeft(a)) * 1000;
     } else {
       stopTicker();
     }
@@ -533,8 +543,9 @@
       '<p>Статус оплаты: ' + escapeHtml(o.payment_status) + '.</p>' +
       (o.pickup_code ? '<p>Код получения: <strong class="pickup-code">' + escapeHtml(o.pickup_code) + '</strong></p>' : '') +
       (o.delivery_address ? '<p>Адрес доставки: ' + escapeHtml(o.delivery_address) + '</p>' : '') +
-      '<p class="form-hint">Оплатить заказ можно будет на странице заказов.</p>' +
-      '<button class="btn btn--block" type="button" data-act="modal-close">Готово</button>';
+      '<a class="btn btn--block" href="cart.html?pay=' + encodeURIComponent(o.id) + '">Оплатить заказ</a>' +
+      '<p class="form-hint">Оплатить можно и позже в личном кабинете.</p>' +
+      '<button class="btn btn--outline btn--block" type="button" data-act="modal-close">Позже</button>';
   }
 
   /* ---------- Жалоба ---------- */

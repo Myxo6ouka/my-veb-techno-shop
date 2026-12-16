@@ -152,6 +152,7 @@ router.post('/', authenticate, requireAdmin, async (req, res) => {
     const view = await sequelize.transaction(async (t) => {
       const product = await Product.findByPk(productId, { transaction: t, lock: t.LOCK.UPDATE });
       if (!product) throw new HttpError(404, 'Товар не найден');
+      if (product.status === 'Снят с продажи') throw new HttpError(409, 'Товар снят с продажи');
 
       const exists = await Auction.findOne({ where: { product_id: productId, status: ACTIVE }, transaction: t });
       if (exists) throw new HttpError(409, `У этого товара уже есть активный аукцион №${exists.id}`);
@@ -224,6 +225,7 @@ router.post('/:id/buy', authenticate, async (req, res) => {
       const product = await Product.findByPk(auction.product_id, { transaction: t, lock: t.LOCK.UPDATE });
       if (!product) throw new HttpError(409, 'Товар аукциона удалён из каталога');
       if (product.quantity < 1) throw new HttpError(409, 'Товара нет в наличии');
+      if (product.status === 'Снят с продажи') throw new HttpError(409, 'Товар снят с продажи');
 
       const price = Number(auction.current_price);
 

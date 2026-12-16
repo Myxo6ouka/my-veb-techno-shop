@@ -150,6 +150,9 @@
       trackHtml(o) +
       '<button class="btn btn--outline btn--sm" type="button" data-order="' + o.id + '" aria-expanded="' + open + '">' +
       (open ? 'Свернуть' : 'Подробнее') + '</button>' +
+      (o.status !== CANCELLED && o.payment_status === 'Ожидает оплаты'
+        ? ' <a class="btn btn--sm" href="cart.html?pay=' + o.id + '">Оплатить</a>'
+        : '') +
       (o.status === 'Новый' || o.status === 'Принят'
         ? ' <button class="btn btn--outline btn--sm" type="button" data-cancel="' + o.id + '">Отменить заказ</button>'
         : '') +
